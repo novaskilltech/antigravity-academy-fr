@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#122c3a">
+<title>Antigravity Academy FR — Apprendre Antigravity</title>
+<meta name="description" content="Formation francophone indépendante à Google Antigravity 2.41.3. 28 modules, exercices pratiques et quiz à votre rythme.">
+<link rel="icon" type="image/png" href="media/official-icon.png">
+<link rel="stylesheet" href="styles.css">
+<script defer src="data.js"></script>
+<script defer src="lessons.js"></script>
+<script defer src="media-data.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div id="shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#accueil" aria-label="Antigravity Academy, accueil"><span class="brand-mark official-mark"><img src="media/official-icon.png" alt=""></span><span>Antigravity<span class="brand-sub">ACADEMY FR</span></span></a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#accueil" class="nav-link" data-page="accueil"><span class="nav-icon">⌂</span> Accueil</a>
+      <a href="#programme" class="nav-link" data-page="programme"><span class="nav-icon">▤</span> Programme</a>
+      <a href="#suivi" class="nav-link" data-page="suivi"><span class="nav-icon">✓</span> Ma progression</a>
+      <a href="#captures" class="nav-link" data-page="captures"><span class="nav-icon">▣</span> Captures d’écran</a>
+      <a href="#ressources" class="nav-link" data-page="ressources"><span class="nav-icon">◇</span> Documentation</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-progress">
+        <span class="small-label">Ma formation</span>
+        <div class="side-progress-row"><strong id="side-progress">0 / 28</strong><span>modules validés</span></div>
+        <div class="progress-track side"><div id="side-fill"></div></div>
+      </div>
+      <p class="side-version">Référence : App 2.41.3</p>
+    </div>
+  </aside>
+  <div class="main-area">
+    <header class="topbar">
+      <button class="mobile-brand" id="menu" aria-label="Afficher ou masquer le menu" aria-expanded="false"><span class="brand-mark small official-mark"><img src="media/official-icon.png" alt=""></span> Antigravity Academy <span class="hamburger">☰</span></button>
+      <p id="breadcrumb" class="breadcrumb">Votre espace d'apprentissage</p>
+      <div class="top-right"><span class="version-pill"><span></span> Version 2.41.3</span><button class="button button-outline small" id="search-open">Rechercher <span aria-hidden="true">⌕</span></button></div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+    <footer><span>Antigravity Academy FR · Formation indépendante, non affiliée à Google.</span><a href="https://antigravity.google/docs/" target="_blank" rel="noopener">Documentation Google</a></footer>
+  </div>
+</div>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Rechercher un module</h2><button id="search-close" class="button button-outline small" aria-label="Fermer">Fermer</button></div><label class="sr-only" for="global-search">Rechercher par titre ou sujet</label><input id="global-search" placeholder="Ex. agents, terminal, MCP…" autocomplete="off"><div id="search-results" class="search-results"></div></dialog>
+<dialog id="visual-dialog" class="visual-dialog" aria-labelledby="visual-title"><div class="dialog-head"><h2 id="visual-title">Capture officielle</h2><button id="visual-close" class="button button-outline small">Fermer</button></div><img id="visual-full" alt=""><p id="visual-caption"></p><div class="visual-dialog-links"><a id="visual-original" target="_blank" rel="noopener">Ouvrir l’image originale</a><a id="visual-source" target="_blank" rel="noopener">Consulter la documentation Google</a></div><p class="visual-credit">Capture officielle Google, illustrant le sujet. Son interface peut différer de votre version 2.41.3.</p></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
