@@ -1,22 +1,40 @@
-# Antigravity Academy FR
+# Antigravity Academy FR · NovaSkill Edition
 
-Plateforme francophone de formation à Google Antigravity (version cible : 2.41.3).
-Projet pédagogique indépendant, non affilié à Google. Les logos et captures d'écran de Google Antigravity appartiennent à leurs titulaires respectifs ; les sources sont indiquées dans la plateforme. La version exacte de chaque capture n'est pas garantie.
+Plateforme francophone indépendante de formation à **Google Antigravity** (version cible : `2.41.3`).
+Projet pédagogique indépendant, non affilié et non certifié par Google. Les logos et captures d'écran de Google Antigravity appartiennent à leurs titulaires respectifs ; chaque capture renvoie vers sa documentation officielle.
+
+## Nouveautés UI/UX (NovaSkill Tech Campus Edition)
+
+- **Design System Dual-Theme (`Midnight #0a0f1a` / `Clair #f1f5f9`)** : surfaces glassmorphiques, typographies locales auto-hébergées (`Space Grotesk` + `Inter` en `.woff2`, zéro appel CDN externe) et icônes SVG vectorielles.
+- **Tableau de bord Bento orienté action** : reprise directe en 1 clic, aperçu IDE interactif, compagnon pédagogique statique `NOVA-256` et progression par niveau.
+- **Classroom 3 colonnes (`#module/1..28`)** : rail latéral de navigation inter-modules, barre d'étapes avec ScrollSpy actif, schéma visuel du cycle agentique en 5 étapes, anneau SVG de complétion et miniatures de captures contextuelles.
+- **Constructeur de consigne Antigravity à 4 piliers & Studio IA NOVA-256 (`gemini-helium`)** :
+  - Générateur local *Objectif / Périmètre / Contraintes / Critère de réussite* en modes *Guidé débutant* et *Direct IDE*.
+  - **Auditeur interactif NOVA-256** propulsé par Google Gemini (`@google/genai` Interactions API sur fonction serverless Vercel `/api/mentor`, clé `GEMINI_API_KEY` stockée exclusivement en Secret serveur Vercel, `store: false` sans rétention, filtre pré-envoi anti-secrets/e-mails et métriques `@vercel/functions`).
+- **Palette de commande universelle (`Ctrl+K` / `⌘K`)** : recherche instantanée au clavier à travers les 28 modules, 27 captures officielles et 29 sources documentaires Google.
+- **Portabilité 100 % locale (RGPD by design)** : export du bilan en Markdown (`.md`) + sauvegarde/restauration locale JSON (`.json`) validée et assainie côté client, sans compte, sans cookie et sans serveur.
+- **Partage social prêt pour la production** : métadonnées OpenGraph & Twitter Card complètes avec miniatures haute résolution `public/og-image.png` et `public/og-image.jpg` (`1200×630 px`).
 
 ## Structure
 
-- `public/` : site statique complet (HTML, CSS, JavaScript, images).
-- `vercel.json` : configuration de déploiement sans compilation.
+- `public/` : site statique complet (`index.html`, `styles.css`, `app.js`, `data.js`, `lessons.js`, `media-data.js`, `fonts/`, `media/`, `og-image.png`, `og-image.jpg`).
+- `tests/verify.mjs` : suite automatisée de tests unitaires, d'intégration, de sécurité (anti-XSS / prototype pollution) et de conformité OpenGraph.
+- `vercel.json` : configuration de déploiement statique sans étape de build (`outputDirectory: "public"`).
 
-## Tester en local
+## Tester et vérifier en local
 
-Depuis la racine du dépôt : `python3 -m http.server 8000 --directory public`, puis ouvrir http://localhost:8000.
+1. Lancer la suite de tests automatisés :
+   ```bash
+   node tests/verify.mjs
+   ```
+2. Démarrer un serveur statique local sur `public/` :
+   ```bash
+   npx serve public -l 8000
+   # ou : python -m http.server 8000 --directory public
+   ```
+   Puis ouvrir `http://localhost:8000`.
 
 ## Déployer sur Vercel
 
-1. Importer ce dépôt GitHub dans Vercel.
-2. Garder la racine du projet à la racine du dépôt et le preset Other.
-3. Aucun build, répertoire de sortie `public` (déjà configuré).
-4. Déployer ; chaque push sur la branche de production pourra déclencher un nouveau déploiement.
-
-Le site ne nécessite ni serveur applicatif, ni clé API. La progression est enregistrée localement dans le navigateur et n'est pas synchronisée entre domaines, appareils ou navigateurs.
+1. Importer ce dépôt GitHub dans Vercel (`Preset: Other`, aucun build, répertoire de sortie `public`).
+2. Vérifier la réponse `HTTP 200 OK` sur `/` ainsi que sur `/og-image.png` et `/og-image.jpg`.

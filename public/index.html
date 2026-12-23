@@ -1,12 +1,35 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#122c3a">
-<title>Antigravity Academy FR — Apprendre Antigravity</title>
-<meta name="description" content="Formation francophone indépendante à Google Antigravity 2.41.3. 28 modules, exercices pratiques et quiz à votre rythme.">
+<meta name="theme-color" content="#0e131e" id="meta-theme-color">
+<title>Antigravity Academy FR — Maîtrisez Google Antigravity 2.41.3</title>
+<meta name="description" content="Formation francophone indépendante à Google Antigravity 2.41.3 par NovaSkill Tech Campus : 28 modules structurés, captures officielles, constructeur de consignes vérifiables et quiz interactifs — 100 % gratuit et local.">
+
+<!-- OpenGraph / Partage Social (1200x630) -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Antigravity Academy FR · NovaSkill Tech Campus">
+<meta property="og:title" content="Antigravity Academy FR — Maîtrisez Google Antigravity 2.41.3">
+<meta property="og:description" content="28 modules structurés (30 h), captures officielles commentées, constructeur de consignes à 4 piliers et quiz interactifs. 100 % gratuit, local et sans compte.">
+<meta property="og:url" content="https://antigravity-academy-fr.vercel.app/">
+<meta property="og:image" content="/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plateforme Antigravity Academy FR — 28 modules pour maîtriser Google Antigravity 2.41.3">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Antigravity Academy FR — Maîtrisez Google Antigravity 2.41.3">
+<meta name="twitter:description" content="28 modules structurés (30 h), captures officielles commentées, constructeur de consignes à 4 piliers et quiz interactifs. 100 % gratuit et local.">
+<meta name="twitter:image" content="/og-image.jpg">
+<meta name="twitter:image:alt" content="Plateforme Antigravity Academy FR — 28 modules pour maîtriser Google Antigravity 2.41.3">
+
 <link rel="icon" type="image/png" href="media/official-icon.png">
+<link rel="preload" href="fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <script defer src="data.js"></script>
 <script defer src="lessons.js"></script>
@@ -14,38 +37,194 @@
 <script defer src="app.js"></script>
 </head>
 <body>
-<a class="skip" href="#main">Aller au contenu</a>
+<a class="skip" href="#main">Aller au contenu principal</a>
+
+<!-- Halos ambiants NovaSkill Midnight / Light -->
+<div class="ambient-canvas" aria-hidden="true">
+  <div class="ambient-orb orb-blue"></div>
+  <div class="ambient-orb orb-orange"></div>
+  <div class="ambient-orb orb-emerald"></div>
+</div>
+
+<div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
 <div id="shell">
-  <aside class="sidebar" id="sidebar">
-    <a class="brand" href="#accueil" aria-label="Antigravity Academy, accueil"><span class="brand-mark official-mark"><img src="media/official-icon.png" alt=""></span><span>Antigravity<span class="brand-sub">ACADEMY FR</span></span></a>
-    <nav class="nav" aria-label="Navigation principale">
-      <a href="#accueil" class="nav-link" data-page="accueil"><span class="nav-icon">⌂</span> Accueil</a>
-      <a href="#programme" class="nav-link" data-page="programme"><span class="nav-icon">▤</span> Programme</a>
-      <a href="#suivi" class="nav-link" data-page="suivi"><span class="nav-icon">✓</span> Ma progression</a>
-      <a href="#captures" class="nav-link" data-page="captures"><span class="nav-icon">▣</span> Captures d’écran</a>
-      <a href="#ressources" class="nav-link" data-page="ressources"><span class="nav-icon">◇</span> Documentation</a>
-    </nav>
-    <div class="sidebar-bottom">
-      <div class="sidebar-progress">
-        <span class="small-label">Ma formation</span>
-        <div class="side-progress-row"><strong id="side-progress">0 / 28</strong><span>modules validés</span></div>
-        <div class="progress-track side"><div id="side-fill"></div></div>
+  <aside class="sidebar" id="sidebar" aria-label="Barre latérale de formation">
+    <div class="sidebar-top">
+      <div class="brand-row">
+        <a class="brand" href="#accueil" aria-label="Antigravity Academy FR, retour à l'accueil">
+          <span class="brand-mark official-mark"><img src="media/official-icon.png" alt=""></span>
+          <span class="brand-text">
+            <span class="brand-title">Antigravity</span>
+            <span class="brand-sub">ACADEMY FR <em>· NovaSkill</em></span>
+          </span>
+        </a>
+        <button type="button" class="icon-btn mobile-close" id="sidebar-close" aria-label="Fermer le menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
-      <p class="side-version">Référence : App 2.41.3</p>
+
+      <div class="side-target-pill">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>Cible : App 2.41.3</span>
+      </div>
+
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="#accueil" class="nav-link" data-page="accueil">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          </span>
+          <span class="nav-label">Tableau de bord</span>
+        </a>
+        <a href="#programme" class="nav-link" data-page="programme">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          </span>
+          <span class="nav-label">Parcours</span>
+          <span class="nav-badge">28</span>
+        </a>
+        <a href="#suivi" class="nav-link" data-page="suivi">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+          </span>
+          <span class="nav-label">Mon bilan &amp; suivi</span>
+          <span class="nav-badge" id="nav-done-badge">0/28</span>
+        </a>
+        <a href="#captures" class="nav-link" data-page="captures">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          </span>
+          <span class="nav-label">Captures officielles</span>
+          <span class="nav-badge">27</span>
+        </a>
+        <a href="#ressources" class="nav-link" data-page="ressources">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>
+          </span>
+          <span class="nav-label">Documentation</span>
+          <span class="nav-badge">29</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-progress glass-surface">
+        <div class="side-card-head">
+          <span class="small-label">Ma formation</span>
+          <span class="pct-pill" id="side-pct">0%</span>
+        </div>
+        <div class="side-progress-row">
+          <strong id="side-progress">0 / 28</strong>
+          <span>modules validés</span>
+        </div>
+        <div class="progress-track side" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="side-track" aria-label="Progression globale">
+          <div id="side-fill"></div>
+        </div>
+        <div class="side-chips">
+          <span class="micro-chip chip-blue" id="side-core">Tronc commun : 0/12</span>
+          <span class="micro-chip chip-neutral" title="Aucune donnée envoyée à un serveur">100 % Local · Sans compte</span>
+        </div>
+        <a href="#module/1" class="button button-accent button-block small" id="side-resume">Commencer →</a>
+      </div>
     </div>
   </aside>
+
   <div class="main-area">
     <header class="topbar">
-      <button class="mobile-brand" id="menu" aria-label="Afficher ou masquer le menu" aria-expanded="false"><span class="brand-mark small official-mark"><img src="media/official-icon.png" alt=""></span> Antigravity Academy <span class="hamburger">☰</span></button>
-      <p id="breadcrumb" class="breadcrumb">Votre espace d'apprentissage</p>
-      <div class="top-right"><span class="version-pill"><span></span> Version 2.41.3</span><button class="button button-outline small" id="search-open">Rechercher <span aria-hidden="true">⌕</span></button></div>
+      <div class="topbar-left">
+        <button type="button" class="mobile-brand" id="menu" aria-label="Ouvrir ou fermer le menu de navigation" aria-expanded="false" aria-controls="sidebar">
+          <span class="brand-mark small official-mark"><img src="media/official-icon.png" alt=""></span>
+          <span class="mobile-brand-name">Antigravity Academy</span>
+          <span class="hamburger" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </span>
+        </button>
+        <div class="breadcrumb-wrap">
+          <span class="crumb-root">Antigravity Academy FR</span>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <p id="breadcrumb" class="breadcrumb">Tableau de bord</p>
+          <span class="version-pill"><span></span> Google Antigravity v2.41.3</span>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <button type="button" class="cmd-trigger" id="search-open" aria-label="Rechercher un module, une capture ou une documentation (Ctrl+K)">
+          <span class="cmd-trigger-left">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="cmd-placeholder">Rechercher module, capture, doc…</span>
+          </span>
+          <kbd>Ctrl + K</kbd>
+        </button>
+
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Basculer entre le thème sombre Midnight et le thème clair" title="Changer de thème (Midnight / Clair)">
+          <span id="theme-icon" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" class="button button-outline small top-export-btn" id="top-export" title="Télécharger mon bilan de progression Markdown">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="export-label">Exporter</span>
+        </button>
+      </div>
     </header>
+
     <main id="main" tabindex="-1"></main>
-    <footer><span>Antigravity Academy FR · Formation indépendante, non affiliée à Google.</span><a href="https://antigravity.google/docs/" target="_blank" rel="noopener">Documentation Google</a></footer>
+
+    <div id="mobile-resume-bar" class="mobile-resume-bar" hidden></div>
+
+    <footer>
+      <span>Antigravity Academy FR · NovaSkill Tech Campus · Formation indépendante, non affiliée à Google.</span>
+      <div class="footer-links">
+        <a href="#suivi">Bilan &amp; sauvegarde locale</a>
+        <a href="https://antigravity.google/docs/" target="_blank" rel="noopener noreferrer">Documentation officielle Google ↗</a>
+      </div>
+    </footer>
   </div>
 </div>
-<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Rechercher un module</h2><button id="search-close" class="button button-outline small" aria-label="Fermer">Fermer</button></div><label class="sr-only" for="global-search">Rechercher par titre ou sujet</label><input id="global-search" placeholder="Ex. agents, terminal, MCP…" autocomplete="off"><div id="search-results" class="search-results"></div></dialog>
-<dialog id="visual-dialog" class="visual-dialog" aria-labelledby="visual-title"><div class="dialog-head"><h2 id="visual-title">Capture officielle</h2><button id="visual-close" class="button button-outline small">Fermer</button></div><img id="visual-full" alt=""><p id="visual-caption"></p><div class="visual-dialog-links"><a id="visual-original" target="_blank" rel="noopener">Ouvrir l’image originale</a><a id="visual-source" target="_blank" rel="noopener">Consulter la documentation Google</a></div><p class="visual-credit">Capture officielle Google, illustrant le sujet. Son interface peut différer de votre version 2.41.3.</p></dialog>
+
+<!-- Palette de recherche universelle (Ctrl+K / Cmd+K) -->
+<dialog id="search-dialog" class="cmd-dialog" aria-labelledby="search-title">
+  <div class="dialog-head">
+    <div class="cmd-title-group">
+      <h2 id="search-title">Recherche rapide</h2>
+      <span class="cmd-hint">Modules · Captures · Sources Google</span>
+    </div>
+    <button type="button" id="search-close" class="button button-outline small" aria-label="Fermer la recherche">Échap</button>
+  </div>
+  <div class="cmd-input-wrap">
+    <label class="sr-only" for="global-search">Rechercher par titre, sujet, outil MCP ou numéro de module</label>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="global-search" placeholder="Ex. M07, cycle agent, MCP, Git, sandbox, skills…" autocomplete="off">
+  </div>
+  <div class="cmd-scopes" id="search-scopes" role="tablist" aria-label="Catégorie de recherche">
+    <button type="button" class="filter active" data-scope="all">Tout</button>
+    <button type="button" class="filter" data-scope="modules">Modules (28)</button>
+    <button type="button" class="filter" data-scope="captures">Captures (27)</button>
+    <button type="button" class="filter" data-scope="sources">Sources (29)</button>
+  </div>
+  <div id="search-results" class="search-results" role="listbox" aria-label="Résultats de recherche"></div>
+</dialog>
+
+<!-- Visionneuse haute définition des captures officielles -->
+<dialog id="visual-dialog" class="visual-dialog" aria-labelledby="visual-title">
+  <div class="dialog-head">
+    <div>
+      <span class="eyebrow-badge">Capture officielle · Google Antigravity</span>
+      <h2 id="visual-title">Capture officielle</h2>
+    </div>
+    <button type="button" id="visual-close" class="button button-outline small">Fermer</button>
+  </div>
+  <div class="visual-stage">
+    <img id="visual-full" alt="">
+  </div>
+  <p id="visual-caption" class="visual-dialog-caption"></p>
+  <div id="visual-modules" class="related-modules dialog-related"></div>
+  <div class="visual-dialog-links">
+    <a id="visual-original" class="button button-outline small" target="_blank" rel="noopener noreferrer">Ouvrir l’image originale ↗</a>
+    <a id="visual-source" class="button small" target="_blank" rel="noopener noreferrer">Consulter la documentation Google ↗</a>
+  </div>
+  <p class="visual-credit">Capture officielle Google illustrant le sujet étudié. Son interface peut différer légèrement de votre version 2.41.3.</p>
+</dialog>
+
 <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
