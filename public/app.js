@@ -14,7 +14,49 @@
 
   const SAVE_KEY = "academy-antigravity-fr-local-v1";
   const THEME_KEY = "academy-antigravity-fr-theme";
+  const VIEW_MODE_KEY = "academy-antigravity-fr-viewmode";
   const VALID_IDS = new Set(modules.map((m) => m.id));
+
+  // Plain-French mini-glossary to demystify technical terms smoothly
+  const GLOSSARY = [
+    ["agent", "Agent", "Une IA capable de passer à l’action avec des outils (lire/créer un fichier) sous votre contrôle."],
+    ["modèle", "Modèle d’IA", "Le « cerveau » choisi pour réfléchir ou rédiger selon la vitesse ou la précision souhaitée."],
+    ["artefact", "Artefact", "Un livrable produit par l’agent pour vous permettre de relire son travail (plan, fiche, aperçu)."],
+    ["diff", "Diff", "Une vue côte à côte qui surligne ce qui a été ajouté ou retiré dans un fichier."],
+    ["commit", "Commit", "Une sauvegarde locale d’un état de vos fichiers, comme un point de contrôle."],
+    ["push", "Push", "L’envoi de vos sauvegardes locales vers un dépôt en ligne (à éviter pour les premiers exercices)."],
+    ["terminal", "Terminal", "Une fenêtre de texte pour taper des commandes directes sur votre ordinateur."],
+    ["sandbox", "Sandbox", "Un « bac à sable » de sécurité qui empêche une action de toucher vos autres dossiers."],
+    ["mcp", "MCP", "Un connecteur standardisé permettant à l’agent d’utiliser un outil externe autorisé."],
+    ["skill", "Skill", "Une fiche de méthode réutilisable qui explique à l’agent comment réussir une tâche précise."],
+    ["hook", "Hook", "Un contrôle automatique qui se déclenche à un moment clé (ex. vérifier qu’un fichier existe)."],
+    ["workflow", "Workflow", "Un enchaînement clair d’étapes reproductibles avec des points de validation."],
+    ["token", "Token", "Un petit morceau de mot utilisé par l’IA pour compter la taille de ce qu’elle lit et écrit."],
+    ["readme", "README.md", "Un simple fichier texte qui présente un projet et explique son contenu."],
+    ["markdown", "Markdown", "Un format de texte très simple (titres, listes) lisible par tous sans logiciel lourd."],
+    ["sdk", "SDK", "Une boîte à outils de code pour les développeurs qui veulent intégrer l’IA dans leur app."],
+    ["cli", "CLI", "La version pilotable en ligne de commande (dans le terminal), complémentaire à l’application."],
+    ["api", "API", "Un guichet logiciel permettant à deux programmes d’échanger des données en toute règle."],
+    ["quota", "Quota", "La limite d’utilisation incluse dans votre forfait sur une période donnée."],
+    ["permission", "Permission", "L’autorisation explicite que vous donnez (ou refusez) avant qu’une action s’exécute."]
+  ];
+
+  function getModuleGlossary(m, l) {
+    const haystack = norm(
+      [m.title, ...m.items.map((x) => x.text), ...(l?.body || [])].join(" ")
+    );
+    return GLOSSARY.filter(([kw]) => haystack.includes(norm(kw))).slice(0, 4);
+  }
+
+  let lessonViewMode = "slides"; // "slides" (calm default) | "full"
+  try {
+    const savedMode = localStorage.getItem(VIEW_MODE_KEY);
+    if (savedMode === "full" || savedMode === "slides") lessonViewMode = savedMode;
+  } catch (e) { /* default slides */ }
+
+  let activeSlideIndex = 0;
+  let totalSlidesCount = 0;
+  let goToSlideFn = null;
 
   // Official Live Stripe Payment Links (PCI SAQ-A — 100% Stripe-hosted checkout in EUR)
   const STRIPE_TIPS = {
@@ -229,7 +271,10 @@
 
     const mobileBar = $("#mobile-resume-bar");
     const shell = $("#shell");
-    if (shell) shell.classList.toggle("is-landing", page === "landing");
+    if (shell) {
+      shell.classList.toggle("is-landing", page === "landing");
+      shell.classList.toggle("is-zen", page === "module" && lessonViewMode === "slides");
+    }
 
     const topLandingCta = $("#landing-cta-top");
     if (topLandingCta) {
@@ -978,11 +1023,12 @@
     );
   }
 
-  function lessonPage(id) {
+  function lessonPage(id, preserveSlide = false) {
     if (scrollObserver) {
       scrollObserver.disconnect();
       scrollObserver = null;
     }
+    goToSlideFn = null;
 
     const m = modules.find((x) => x.id === id);
     if (!m) {
@@ -1013,6 +1059,7 @@
     );
     const criterion = item(m, "Réussite|Validation|Critère");
     const st = moduleStatus(id);
+    const glossItems = getModuleGlossary(m, l);
 
     const sourceHTML = m.sources
       .map((code) => {
@@ -1022,65 +1069,106 @@
               h(r.urls[0]) +
               '" target="_blank" rel="noopener noreferrer"><span>' +
               h(r.code + " · " + r.title) +
-              "</span><span aria-hidden=\"true\">↗</span></a>"
+              '</span><span aria-hidden="true">↗</span></a>'
           : "";
       })
       .join("");
 
-    // Left Curriculum Rail
-    const leftRailHTML =
-      '<aside class="classroom-rail glass-surface" aria-label="Modules du parcours ' +
-      h(t.title) +
-      '">' +
-      '<a class="back-link" href="#programme/' +
-      m.track +
-      '">← Niveau ' +
-      (m.track + 1) +
-      " : " +
-      h(t.title) +
-      "</a>" +
-      '<div class="rail-track-box"><div class="rail-track-row"><span>' +
-      h(t.title) +
-      " · " +
-      trackD +
-      "/" +
-      siblings.length +
-      "</span><strong>" +
-      pct(trackD, siblings.length) +
-      "%</strong></div>" +
-      progressBar(pct(trackD, siblings.length), "Avancement du niveau") +
-      "</div>" +
-      '<nav class="rail-modules" aria-label="Navigation rapide du niveau">' +
-      siblings
-        .map((sib) => {
-          const sibSt = moduleStatus(sib.id);
-          const isCur = sib.id === id;
-          const badge =
-            sibSt === "done"
-              ? "✓ Validé"
-              : sibSt === "progress"
-              ? "● En cours"
-              : dur(sib);
-          return (
-            '<a class="rail-mod-link ' +
-            (isCur ? "current" : "") +
-            '" href="#module/' +
-            sib.id +
-            '" ' +
-            (isCur ? 'aria-current="page"' : "") +
-            '><span class="rail-mod-top"><span>M' +
-            pad(sib.id) +
-            " · " +
-            h(sib.title) +
-            '</span></span><span class="rail-mod-status">' +
-            badge +
-            "</span></a>"
-          );
-        })
-        .join("") +
-      "</nav></aside>";
+    // Populate On-Demand Lesson Drawer Dialog (used in Zen Slide Mode)
+    const drawerTitle = $("#lesson-drawer-title");
+    const drawerSub = $("#lesson-drawer-sub");
+    const drawerBody = $("#lesson-drawer-body");
+    if (drawerTitle) drawerTitle.textContent = "Niveau " + (m.track + 1) + " · " + t.title;
+    if (drawerSub) drawerSub.textContent = trackD + " / " + siblings.length + " modules validés dans ce niveau";
+    if (drawerBody) {
+      drawerBody.innerHTML =
+        '<div><div class="drawer-section-label">Modules de ce niveau</div><div class="drawer-mod-list">' +
+        siblings
+          .map((sib) => {
+            const sibSt = moduleStatus(sib.id);
+            const isCur = sib.id === id;
+            const badge = sibSt === "done" ? "✓ Validé" : sibSt === "progress" ? "● En cours" : dur(sib);
+            return (
+              '<a class="rail-mod-link ' +
+              (isCur ? "current" : "") +
+              '" href="#module/' +
+              sib.id +
+              '" data-close-drawer="1"><span class="rail-mod-top"><span>M' +
+              pad(sib.id) +
+              " · " +
+              h(sib.title) +
+              '</span></span><span class="rail-mod-status">' +
+              badge +
+              "</span></a>"
+            );
+          })
+          .join("") +
+        "</div></div>" +
+        '<div><div class="drawer-section-label">Sources officielles Google</div>' +
+        sourceHTML +
+        '<a class="source-link" href="#ressources" data-close-drawer="1"><span>Référentiel complet (29)</span><span aria-hidden="true">→</span></a></div>';
+      $$("[data-close-drawer]", drawerBody).forEach((a) =>
+        a.addEventListener("click", () => $("#lesson-drawer-dialog")?.close())
+      );
+    }
 
-    // Center Workspace
+    const shell = $("#shell");
+    if (shell) shell.classList.toggle("is-zen", lessonViewMode === "slides");
+
+    // Shared Practice & NOVA-256 HTML fragments
+    const promptBuilderHTML =
+      '<div class="prompt-builder" id="prompt-builder">' +
+      '<div class="prompt-builder-head"><span class="prompt-builder-title">Consigne prête à copier (4 piliers)</span>' +
+      '<div class="prompt-mode-switch" role="group" aria-label="Format de la consigne">' +
+      '<button type="button" class="prompt-mode-btn ' +
+      (promptMode === "guided" ? "active" : "") +
+      '" data-pmode="guided">Guidé</button>' +
+      '<button type="button" class="prompt-mode-btn ' +
+      (promptMode === "direct" ? "active" : "") +
+      '" data-pmode="direct">Direct IDE</button></div></div>' +
+      '<div class="prompt-pillars" id="prompt-pillars"></div></div>' +
+      '<div class="exercise-btns">' +
+      '<button type="button" class="button button-accent small" id="copy-prompt">📋 Copier la consigne</button>' +
+      (modImages.length
+        ? '<button type="button" class="button button-outline small" id="open-first-visual">🖼 Voir la capture</button>'
+        : "") +
+      "</div>";
+
+    const novaStudioInnerHTML =
+      '<div class="nova-studio" id="nova-studio">' +
+      '<div class="nova-studio-head"><div class="nova-studio-title"><span class="nova-avatar" style="width:28px;height:28px;border-radius:8px" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg></span><span>NOVA-256 · Auditeur &amp; Mentor Gemini</span></div>' +
+      '<span class="tag ' +
+      (geminiOnline ? "done" : geminiOnline === false ? "" : "core") +
+      '" id="nova-live-badge">' +
+      (geminiOnline
+        ? "● Gemini actif"
+        : geminiOnline === false
+        ? "Mode local"
+        : "Vérification…") +
+      "</span></div>" +
+      '<div class="nova-mode-tabs" role="tablist" aria-label="Mode de l’assistant NOVA-256">' +
+      '<button type="button" class="filter ' +
+      (novaMode === "audit" ? "active" : "") +
+      '" data-nmode="audit">Auditer ma consigne</button>' +
+      '<button type="button" class="filter ' +
+      (novaMode === "question" ? "active" : "") +
+      '" data-nmode="question">Poser une question</button></div>' +
+      '<label class="sr-only" for="nova-input">Texte à soumettre à NOVA-256</label>' +
+      '<textarea id="nova-input" class="nova-textarea" maxlength="1200" placeholder="' +
+      (novaMode === "question"
+        ? "Posez une question simple sur ce module…"
+        : "Écrivez votre propre consigne pour Antigravity (données fictives uniquement)…") +
+      '"></textarea>' +
+      '<p class="nova-privacy-note">🔒 Données fictives uniquement (aucune clé API ni e-mail réel). Requête traitée à la demande sans conservation (<code>store: false</code>).</p>' +
+      '<div class="nova-studio-actions"><div class="nova-studio-btns">' +
+      '<button type="button" class="button small" id="nova-submit">' +
+      (novaMode === "question" ? "Envoyer à NOVA-256 →" : "Auditer ma consigne") +
+      "</button>" +
+      '<button type="button" class="button button-outline small" id="nova-prefill">' +
+      (novaMode === "question" ? "Exemple" : "Tester un brouillon") +
+      '</button></div><span class="nova-char-count" id="nova-char-count">0 / 1200</span></div>' +
+      '<div id="nova-result" aria-live="polite"></div></div>';
+
     const statusBadge =
       st === "done"
         ? '<span class="tag done">Validé ✓</span>'
@@ -1088,188 +1176,448 @@
         ? '<span class="tag in-progress">En cours ●</span>'
         : '<span class="tag">À étudier</span>';
 
-    const centerHTML =
-      '<div class="classroom-center">' +
-      '<header class="lesson-header-card glass-surface">' +
-      '<div class="lesson-meta"><span class="tag core">MODULE ' +
-      pad(id) +
-      ' / 28</span><span class="tag">Niveau ' +
-      (m.track + 1) +
-      " : " +
-      h(t.title) +
-      '</span><span class="tag">Durée : ' +
-      dur(m) +
-      "</span>" +
-      statusBadge +
-      "</div>" +
-      "<h1>" +
-      h(m.title) +
-      "</h1>" +
-      '<div class="goal-callout"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg><div><strong>Objectif mesurable :</strong> ' +
-      h(goal) +
-      "</div></div></header>" +
-      '<nav class="step-tabs glass-surface" id="step-tabs" aria-label="Étapes du module">' +
-      '<button type="button" class="step-tab active" data-scroll="comprendre">1. Comprendre</button>' +
-      (modImages.length
-        ? '<button type="button" class="step-tab" data-scroll="illustrations">2. Captures (' +
-          modImages.length +
-          ")</button>"
-        : "") +
-      '<button type="button" class="step-tab" data-scroll="pratique" id="tab-pratique">3. Atelier &amp; Consigne</button>' +
-      '<button type="button" class="step-tab" data-scroll="quiz" id="tab-quiz">4. Quiz</button>' +
-      "</nav>" +
-      '<section class="lesson-panel glass-surface" id="comprendre">' +
-      '<div class="panel-head"><h2>1. Comprendre l’essentiel</h2><span class="tag">Théorie &amp; repères</span></div>' +
-      (CYCLE_MODULES.has(id) ? renderCycleDiagram() : "") +
-      l.body.map((p) => "<p>" + h(p) + "</p>").join("") +
-      (notionsRaw
-        ? '<div class="concepts"><b>Notions clés à retenir</b><p style="margin:0;font-size:0.88rem">' +
-          h(notionsRaw) +
-          "</p>" +
-          (notionsChips.length
-            ? '<div class="concept-chips">' +
-              notionsChips.map((c) => '<span class="skill-chip">' + h(c) + "</span>").join("") +
-              "</div>"
-            : "") +
-          "</div>"
-        : "") +
-      '<div class="nova-widget" style="margin-top:16px"><div class="nova-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg></div><div class="nova-body"><div class="nova-head"><strong>Repère NOVA-256</strong><span class="nova-badge">Niveau ' +
-      (m.track + 1) +
-      "</span></div><p>" +
-      h(NOVA_TIPS[m.track] || NOVA_TIPS[0]) +
-      "</p></div></div></section>" +
-      lessonVisualsSection(id) +
-      '<section class="lesson-panel lab-panel glass-surface" id="pratique">' +
-      '<div class="panel-head"><h2>3. Atelier pratique &amp; Constructeur de consigne</h2><span class="tag done">Dossier fictif uniquement</span></div>' +
-      "<p>Réalisez cet atelier dans votre dossier local d’entraînement (<code>./atelier-antigravity</code>). Si une option dépend de votre offre, simulez la procédure et vérifiez le résultat attendu.</p>" +
-      practice
-        .map(
-          (i) =>
-            '<div class="practice-card"><h3>' +
-            h(i.label.trim()) +
-            "</h3><p>" +
-            h(i.text) +
-            "</p></div>"
-        )
-        .join("") +
-      (criterion
-        ? '<div class="criterion"><strong>Critère de réussite :</strong> ' + h(criterion) + "</div>"
-        : "") +
-      '<div class="prompt-builder" id="prompt-builder">' +
-      '<div class="prompt-builder-head"><span class="prompt-builder-title">Consigne structurée · 4 piliers (Antigravity 2.41.3)</span>' +
-      '<div class="prompt-mode-switch" role="group" aria-label="Format de la consigne">' +
-      '<button type="button" class="prompt-mode-btn ' +
-      (promptMode === "guided" ? "active" : "") +
-      '" data-pmode="guided">Guidé débutant</button>' +
-      '<button type="button" class="prompt-mode-btn ' +
-      (promptMode === "direct" ? "active" : "") +
-      '" data-pmode="direct">Direct IDE</button></div></div>' +
-      '<div class="prompt-pillars" id="prompt-pillars"></div></div>' +
-      '<div class="exercise-btns">' +
-      '<button type="button" class="button button-accent small" id="copy-prompt">📋 Copier la consigne pour Antigravity</button>' +
-      (modImages.length
-        ? '<button type="button" class="button button-outline small" id="open-first-visual">🖼 Voir la capture de référence</button>'
-        : "") +
-      "</div>" +
-      '<div class="nova-studio" id="nova-studio">' +
-      '<div class="nova-studio-head"><div class="nova-studio-title"><span class="nova-avatar" style="width:28px;height:28px;border-radius:8px" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg></span><span>Studio IA NOVA-256 · Auditeur &amp; Mentor Gemini</span></div>' +
-      '<span class="tag ' +
-      (geminiOnline ? "done" : geminiOnline === false ? "" : "core") +
-      '" id="nova-live-badge">' +
-      (geminiOnline
-        ? "● Gemini actif · Sans rétention"
-        : geminiOnline === false
-        ? "Mode local hors-ligne"
-        : "Vérification API…") +
-      "</span></div>" +
-      '<div class="nova-mode-tabs" role="tablist" aria-label="Mode de l’assistant NOVA-256">' +
-      '<button type="button" class="filter ' +
-      (novaMode === "audit" ? "active" : "") +
-      '" data-nmode="audit">✨ Auditer ma consigne (4 piliers)</button>' +
-      '<button type="button" class="filter ' +
-      (novaMode === "question" ? "active" : "") +
-      '" data-nmode="question">💬 Question sur ce module</button></div>' +
-      '<label class="sr-only" for="nova-input">Texte à soumettre à NOVA-256</label>' +
-      '<textarea id="nova-input" class="nova-textarea" maxlength="1200" placeholder="' +
-      (novaMode === "question"
-        ? "Posez une question courte sur ce module (ex. pourquoi faut-il vérifier les artefacts après l’action d’un agent ?)…"
-        : "Rédigez votre propre consigne pour Antigravity (Objectif, Périmètre ./atelier-antigravity, Contraintes, Vérification) afin que NOVA-256 évalue vos 4 piliers…") +
-      '"></textarea>' +
-      '<p class="nova-privacy-note">🔒 Données fictives uniquement (n’insérez ni clé API, ni e-mail réel). Requête traitée à la demande via notre fonction serveur Vercel (Google Gemini, <code>store: false</code>) ; votre progression reste 100 % locale.</p>' +
-      '<div class="nova-studio-actions"><div class="nova-studio-btns">' +
-      '<button type="button" class="button small" id="nova-submit">' +
-      (novaMode === "question" ? "Demander à NOVA-256 →" : "✨ Auditer ma consigne avec NOVA-256") +
-      "</button>" +
-      '<button type="button" class="button button-outline small" id="nova-prefill">' +
-      (novaMode === "question" ? "Exemple de question" : "Charger un brouillon à tester") +
-      '</button></div><span class="nova-char-count" id="nova-char-count">0 / 1200</span></div>' +
-      '<div id="nova-result" aria-live="polite"></div></div>' +
-      '<label class="exercise-check ' +
-      (state.practice[id] ? "checked" : "") +
-      '" id="practice-check-label"><input type="checkbox" id="practice-done" ' +
-      (state.practice[id] ? "checked" : "") +
-      "> <span>J’ai réalisé l’atelier dans mon dossier fictif et contrôlé le résultat selon le critère de réussite.</span></label></section>" +
-      '<section class="lesson-panel glass-surface" id="quiz">' +
-      '<div class="panel-head"><h2>4. Vérifier mes acquis</h2><span class="tag">Quiz 1 question</span></div>' +
-      '<p class="quiz-title">' +
-      h(l.q) +
-      '</p><div id="quiz-inner"></div></section>' +
-      '<div class="completion-card glass-surface" id="completion"></div>' +
-      '<div class="lesson-nav">' +
-      (id > 1
-        ? '<a class="button button-outline" href="#module/' +
-          (id - 1) +
-          '">← Module ' +
-          pad(id - 1) +
-          "</a>"
-        : '<a class="button button-outline" href="#programme">← Retour au parcours</a>') +
-      (id < 28
-        ? '<a class="button" href="#module/' +
-          (id + 1) +
-          '">Module ' +
-          pad(id + 1) +
-          " →</a>"
-        : '<a class="button" href="#suivi">Voir mon bilan final →</a>') +
-      "</div></div>";
+    if (lessonViewMode === "slides") {
+      // =====================================================================
+      // CALM ZEN SLIDE DECK MODE (Default — 1 focused idea per slide)
+      // =====================================================================
+      const slides = [];
 
-    // Right Contextual Sticky Panel
-    const rightAsideHTML =
-      '<aside class="lesson-aside" aria-label="Progression et références du module">' +
-      '<section class="aside-card glass-surface"><h3>Progression du module</h3>' +
-      '<div class="ring-row"><div class="ring-svg-wrap"><svg class="ring-svg" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="26" fill="none" stroke-width="5.5"/><circle class="ring-fg" id="aside-ring-fg" cx="32" cy="32" r="26" fill="none" stroke-width="5.5" stroke-dasharray="163.36" stroke-dashoffset="163.36" stroke-linecap="round"/></svg><span class="ring-label" id="aside-ring-pct">0%</span></div>' +
-      '<div class="ring-meta"><strong id="aside-ring-title">En préparation</strong><span id="aside-ring-sub">0 / 2 étapes validées</span></div></div>' +
-      '<div class="mini-nav" id="mini-nav">' +
-      '<a href="#comprendre" data-scroll="comprendre" class="active"><span><span class="mini-nav-num">1</span>Comprendre</span><span id="chk-read">●</span></a>' +
-      (modImages.length
-        ? '<a href="#illustrations" data-scroll="illustrations"><span><span class="mini-nav-num">2</span>Captures (' +
-          modImages.length +
-          ")</span><span>🖼</span></a>"
-        : "") +
-      '<a href="#pratique" data-scroll="pratique"><span><span class="mini-nav-num">3</span>Atelier pratique</span><span id="chk-prac">○</span></a>' +
-      '<a href="#quiz" data-scroll="quiz"><span><span class="mini-nav-num">4</span>Quiz</span><span id="chk-quiz">○</span></a>' +
-      "</div></section>" +
-      (modImages.length
-        ? '<section class="aside-card glass-surface"><h3>Captures associées</h3><div class="aside-thumbs">' +
-          modImages
+      // Slide 1: En bref (Vulgarized intro + Mini Glossary)
+      slides.push({
+        label: "En bref",
+        html:
+          '<span class="slide-eyebrow">Module ' +
+          pad(id) +
+          " / 28 · " +
+          h(t.title) +
+          " · " +
+          dur(m) +
+          "</span>" +
+          '<h1 class="slide-title">' +
+          h(m.title) +
+          "</h1>" +
+          '<p class="slide-lead"><strong>À la fin de ce module, vous saurez :</strong> ' +
+          h(goal) +
+          "</p>" +
+          '<div class="slide-simple-note"><strong>💡 En pratique :</strong> ' +
+          h(NOVA_TIPS[m.track] || NOVA_TIPS[0]) +
+          "</div>" +
+          (glossItems.length
+            ? '<div class="slide-glossary"><div class="slide-glossary-title">Mots simples à connaître</div><div class="gloss-grid">' +
+              glossItems
+                .map(
+                  ([, term, def]) =>
+                    '<div class="gloss-item"><strong>' +
+                    h(term) +
+                    "</strong><span>" +
+                    h(def) +
+                    "</span></div>"
+                )
+                .join("") +
+              "</div></div>"
+            : "")
+      });
+
+      // Slides 2..K: One calm paragraph per slide
+      l.body.forEach((para, idx) => {
+        slides.push({
+          label: "Idée " + (idx + 1) + "/" + l.body.length,
+          html:
+            '<span class="slide-eyebrow">Comprendre · Étape ' +
+            (idx + 1) +
+            " sur " +
+            l.body.length +
+            "</span>" +
+            '<h2 class="slide-title">' +
+            (idx === 0
+              ? "L’idée essentielle"
+              : idx === 1
+              ? "Comment ça fonctionne simplement"
+              : "Le bon réflexe à adopter") +
+            "</h2>" +
+            (idx === 0 && CYCLE_MODULES.has(id) ? renderCycleDiagram() : "") +
+            '<p class="slide-body-text">' +
+            h(para) +
+            "</p>" +
+            (idx === l.body.length - 1 && notionsChips.length
+              ? '<div class="concept-chips" style="margin-top:6px">' +
+                notionsChips.map((c) => '<span class="skill-chip">' + h(c) + "</span>").join("") +
+                "</div>"
+              : "")
+        });
+      });
+
+      // Slide Images (Single-image calm carousel if screenshots exist)
+      if (modImages.length) {
+        slides.push({
+          label: "Captures (" + modImages.length + ")",
+          html:
+            '<span class="slide-eyebrow">Voir en image · Documentation officielle</span>' +
+            '<h2 class="slide-title">À quoi cela ressemble dans Antigravity</h2>' +
+            (modImages.length > 1
+              ? '<div class="slide-media-controls"><span id="media-counter">Image 1 / ' +
+                modImages.length +
+                '</span><div class="deck-topbar-right"><button type="button" class="button button-outline small" id="media-prev">← Préc.</button><button type="button" class="button button-outline small" id="media-next">Suiv. →</button></div></div>'
+              : "") +
+            '<div class="slide-media-card" id="slide-media-card"></div>'
+        });
+      }
+
+      // Slide Atelier pratique (with collapsible NOVA-256)
+      slides.push({
+        label: "Atelier",
+        html:
+          '<span class="slide-eyebrow">À vous de jouer · Sans risque</span>' +
+          '<h2 class="slide-title">Un petit exercice dans un dossier fictif</h2>' +
+          practice
             .map(
-              (v) =>
-                '<button type="button" class="aside-thumb-btn" data-visual="' +
-                h(v.id) +
-                '"><img src="' +
-                h(v.file) +
-                '" alt="" loading="lazy"><span>' +
-                h(v.title) +
-                "</span></button>"
+              (i) =>
+                '<div class="practice-card"><h3>' +
+                h(i.label.trim()) +
+                "</h3><p>" +
+                h(i.text) +
+                "</p></div>"
             )
             .join("") +
-          "</div></section>"
-        : "") +
-      '<section class="aside-card glass-surface"><h3>Sources Google vérifiées</h3>' +
-      sourceHTML +
-      '<a class="source-link" href="#ressources"><span>Référentiel complet (29)</span><span aria-hidden="true">→</span></a></section></aside>';
+          (criterion
+            ? '<div class="criterion"><strong>Objectif atteint si :</strong> ' + h(criterion) + "</div>"
+            : "") +
+          promptBuilderHTML +
+          '<details class="nova-collapsible"><summary>✨ Besoin d’un coup de main IA ? (Auditeur NOVA-256)</summary>' +
+          novaStudioInnerHTML +
+          "</details>" +
+          '<label class="exercise-check ' +
+          (state.practice[id] ? "checked" : "") +
+          '" id="practice-check-label"><input type="checkbox" id="practice-done" ' +
+          (state.practice[id] ? "checked" : "") +
+          "> <span>J’ai testé l’exercice (ou sa simulation) et vérifié le résultat.</span></label>"
+      });
 
-    main.innerHTML =
-      '<div class="classroom-grid">' + leftRailHTML + centerHTML + rightAsideHTML + "</div>";
+      // Slide Quiz
+      slides.push({
+        label: "Quiz",
+        html:
+          '<span class="slide-eyebrow">Vérifier en 1 question</span>' +
+          '<h2 class="slide-title">Mini-quiz rapide</h2>' +
+          '<p class="quiz-title">' +
+          h(l.q) +
+          '</p><div id="quiz-inner"></div>'
+      });
+
+      // Final Slide: Bravo & Suite
+      slides.push({
+        label: "Validation",
+        html:
+          '<span class="slide-eyebrow">Dernière étape · Module ' +
+          pad(id) +
+          "</span>" +
+          '<h2 class="slide-title">Valider ce module et avancer sereinement</h2>' +
+          '<div class="bravo-card">' +
+          '<div class="ring-svg-wrap"><svg class="ring-svg" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="26" fill="none" stroke-width="5.5"/><circle class="ring-fg" id="aside-ring-fg" cx="32" cy="32" r="26" fill="none" stroke-width="5.5" stroke-dasharray="163.36" stroke-dashoffset="163.36" stroke-linecap="round"/></svg><span class="ring-label" id="aside-ring-pct">0%</span></div>' +
+          '<div class="bravo-checklist"><span id="bravo-prac">○ Atelier pratique vérifié</span><span id="bravo-quiz">○ Mini-quiz réussi</span></div>' +
+          "</div>" +
+          '<div class="completion-card glass-surface" id="completion"></div>'
+      });
+
+      totalSlidesCount = slides.length;
+      if (!preserveSlide || activeSlideIndex >= totalSlidesCount) activeSlideIndex = 0;
+
+      main.innerHTML =
+        '<div class="slide-deck">' +
+        '<div class="deck-topbar">' +
+        '<div class="deck-topbar-left">' +
+        '<a class="button button-outline small" href="#programme/' +
+        m.track +
+        '">← Parcours</a>' +
+        '<button type="button" class="button button-outline small" id="open-lesson-drawer">Plan du parcours (' +
+        trackD +
+        "/" +
+        siblings.length +
+        ")</button>" +
+        statusBadge +
+        "</div>" +
+        '<div class="deck-topbar-right">' +
+        '<button type="button" class="button button-outline small" id="toggle-view-mode" title="Afficher toute la leçon sur une seule page">Tout lire</button>' +
+        "</div></div>" +
+        '<div class="deck-progress-strip">' +
+        '<div class="deck-progress-meta"><span id="deck-slide-label">En bref</span><strong id="deck-slide-count">Slide 1 / ' +
+        slides.length +
+        "</strong></div>" +
+        '<div class="deck-dots" role="tablist" aria-label="Slides du module">' +
+        slides
+          .map(
+            (sl, idx) =>
+              '<button type="button" class="deck-dot" role="tab" data-slide-idx="' +
+              idx +
+              '" aria-label="Slide ' +
+              (idx + 1) +
+              " : " +
+              h(sl.label) +
+              '" title="' +
+              h(sl.label) +
+              '"></button>'
+          )
+          .join("") +
+        "</div></div>" +
+        '<div class="slide-stage glass-surface">' +
+        slides
+          .map(
+            (sl, idx) =>
+              '<article class="slide-pane" data-slide-pane="' +
+              idx +
+              '" data-slide-name="' +
+              h(sl.label) +
+              '">' +
+              sl.html +
+              "</article>"
+          )
+          .join("") +
+        "</div>" +
+        '<div class="slide-nav-bar glass-surface">' +
+        '<button type="button" class="button button-outline" id="slide-prev">← Précédent</button>' +
+        '<span class="slide-nav-hint">Flèches clavier ← / →</span>' +
+        '<button type="button" class="button" id="slide-next">Suivant →</button>' +
+        "</div></div>";
+
+      // Single-screenshot carousel inside Slides mode
+      let mediaIdx = 0;
+      function renderSlideMedia() {
+        const card = $("#slide-media-card");
+        if (!card || !modImages.length) return;
+        const v = modImages[mediaIdx];
+        card.innerHTML =
+          imageButton(v, "", false) +
+          '<div class="slide-media-caption"><strong>' +
+          h(v.title) +
+          "</strong><p>" +
+          h(v.caption) +
+          '</p><a class="visual-source" href="' +
+          h(v.source) +
+          '" target="_blank" rel="noopener noreferrer">Source officielle Google ↗</a></div>';
+        const ctr = $("#media-counter");
+        if (ctr) ctr.textContent = "Image " + (mediaIdx + 1) + " / " + modImages.length;
+      }
+      renderSlideMedia();
+      $("#media-prev")?.addEventListener("click", () => {
+        mediaIdx = (mediaIdx - 1 + modImages.length) % modImages.length;
+        renderSlideMedia();
+      });
+      $("#media-next")?.addEventListener("click", () => {
+        mediaIdx = (mediaIdx + 1) % modImages.length;
+        renderSlideMedia();
+      });
+
+      function goToSlide(idx) {
+        const clamped = Math.max(0, Math.min(totalSlidesCount - 1, idx));
+        activeSlideIndex = clamped;
+        $$(".slide-pane").forEach((el, i) => el.classList.toggle("active", i === clamped));
+        $$(".deck-dot").forEach((dot, i) => {
+          dot.classList.toggle("active", i === clamped);
+          dot.classList.toggle("done", i < clamped);
+          dot.setAttribute("aria-selected", String(i === clamped));
+        });
+        const curPane = $('.slide-pane[data-slide-pane="' + clamped + '"]');
+        const lbl = $("#deck-slide-label");
+        if (lbl && curPane) lbl.textContent = curPane.dataset.slideName || "";
+        const cnt = $("#deck-slide-count");
+        if (cnt) cnt.textContent = "Slide " + (clamped + 1) + " / " + totalSlidesCount;
+
+        const prevBtn = $("#slide-prev");
+        const nextBtn = $("#slide-next");
+        if (prevBtn) prevBtn.disabled = clamped === 0;
+        if (nextBtn) {
+          if (clamped === totalSlidesCount - 1) {
+            nextBtn.disabled = true;
+            nextBtn.textContent = "Fin du module";
+          } else {
+            nextBtn.disabled = false;
+            nextBtn.textContent = "Suivant →";
+          }
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      goToSlideFn = goToSlide;
+
+      $$("[data-slide-idx]").forEach((dot) =>
+        dot.addEventListener("click", () => goToSlide(Number(dot.dataset.slideIdx)))
+      );
+      $("#slide-prev")?.addEventListener("click", () => goToSlide(activeSlideIndex - 1));
+      $("#slide-next")?.addEventListener("click", () => goToSlide(activeSlideIndex + 1));
+
+      goToSlide(activeSlideIndex);
+    } else {
+      // =====================================================================
+      // FULL CONTINUOUS READING MODE (Opt-in toggle "Tout lire")
+      // =====================================================================
+      const leftRailHTML =
+        '<aside class="classroom-rail glass-surface" aria-label="Modules du parcours ' +
+        h(t.title) +
+        '">' +
+        '<a class="back-link" href="#programme/' +
+        m.track +
+        '">← Niveau ' +
+        (m.track + 1) +
+        " : " +
+        h(t.title) +
+        "</a>" +
+        '<div class="rail-track-box"><div class="rail-track-row"><span>' +
+        h(t.title) +
+        " · " +
+        trackD +
+        "/" +
+        siblings.length +
+        "</span><strong>" +
+        pct(trackD, siblings.length) +
+        "%</strong></div>" +
+        progressBar(pct(trackD, siblings.length), "Avancement du niveau") +
+        "</div>" +
+        '<nav class="rail-modules" aria-label="Navigation rapide du niveau">' +
+        siblings
+          .map((sib) => {
+            const sibSt = moduleStatus(sib.id);
+            const isCur = sib.id === id;
+            const badge =
+              sibSt === "done" ? "✓ Validé" : sibSt === "progress" ? "● En cours" : dur(sib);
+            return (
+              '<a class="rail-mod-link ' +
+              (isCur ? "current" : "") +
+              '" href="#module/' +
+              sib.id +
+              '" ' +
+              (isCur ? 'aria-current="page"' : "") +
+              '><span class="rail-mod-top"><span>M' +
+              pad(sib.id) +
+              " · " +
+              h(sib.title) +
+              '</span></span><span class="rail-mod-status">' +
+              badge +
+              "</span></a>"
+            );
+          })
+          .join("") +
+        "</nav></aside>";
+
+      const centerHTML =
+        '<div class="classroom-center">' +
+        '<header class="lesson-header-card glass-surface">' +
+        '<div class="lesson-meta"><span class="tag core">MODULE ' +
+        pad(id) +
+        ' / 28</span><span class="tag">Niveau ' +
+        (m.track + 1) +
+        " : " +
+        h(t.title) +
+        '</span><span class="tag">Durée : ' +
+        dur(m) +
+        "</span>" +
+        statusBadge +
+        '<button type="button" class="button button-outline small" id="toggle-view-mode" style="margin-left:auto">Mode slides zen</button></div>' +
+        "<h1>" +
+        h(m.title) +
+        "</h1>" +
+        '<div class="goal-callout"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg><div><strong>Objectif mesurable :</strong> ' +
+        h(goal) +
+        "</div></div></header>" +
+        '<nav class="step-tabs glass-surface" id="step-tabs" aria-label="Étapes du module">' +
+        '<button type="button" class="step-tab active" data-scroll="comprendre">1. Comprendre</button>' +
+        (modImages.length
+          ? '<button type="button" class="step-tab" data-scroll="illustrations">2. Captures (' +
+            modImages.length +
+            ")</button>"
+          : "") +
+        '<button type="button" class="step-tab" data-scroll="pratique" id="tab-pratique">3. Atelier &amp; Consigne</button>' +
+        '<button type="button" class="step-tab" data-scroll="quiz" id="tab-quiz">4. Quiz</button>' +
+        "</nav>" +
+        '<section class="lesson-panel glass-surface" id="comprendre">' +
+        '<div class="panel-head"><h2>1. Comprendre l’essentiel</h2><span class="tag">Théorie &amp; repères</span></div>' +
+        (CYCLE_MODULES.has(id) ? renderCycleDiagram() : "") +
+        l.body.map((p) => "<p>" + h(p) + "</p>").join("") +
+        (notionsRaw
+          ? '<div class="concepts"><b>Notions clés à retenir</b><p style="margin:0;font-size:0.88rem">' +
+            h(notionsRaw) +
+            "</p>" +
+            (notionsChips.length
+              ? '<div class="concept-chips">' +
+                notionsChips.map((c) => '<span class="skill-chip">' + h(c) + "</span>").join("") +
+                "</div>"
+              : "") +
+            "</div>"
+          : "") +
+        "</section>" +
+        lessonVisualsSection(id) +
+        '<section class="lesson-panel lab-panel glass-surface" id="pratique">' +
+        '<div class="panel-head"><h2>3. Atelier pratique &amp; Constructeur de consigne</h2><span class="tag done">Dossier fictif uniquement</span></div>' +
+        "<p>Réalisez cet atelier dans votre dossier local d’entraînement (<code>./atelier-antigravity</code>).</p>" +
+        practice
+          .map(
+            (i) =>
+              '<div class="practice-card"><h3>' +
+              h(i.label.trim()) +
+              "</h3><p>" +
+              h(i.text) +
+              "</p></div>"
+          )
+          .join("") +
+        (criterion
+          ? '<div class="criterion"><strong>Critère de réussite :</strong> ' + h(criterion) + "</div>"
+          : "") +
+        promptBuilderHTML +
+        '<details class="nova-collapsible" style="margin-top:16px"><summary>✨ Besoin d’un coup de main IA ? (Auditeur NOVA-256)</summary>' +
+        novaStudioInnerHTML +
+        "</details>" +
+        '<label class="exercise-check ' +
+        (state.practice[id] ? "checked" : "") +
+        '" id="practice-check-label"><input type="checkbox" id="practice-done" ' +
+        (state.practice[id] ? "checked" : "") +
+        "> <span>J’ai réalisé l’atelier dans mon dossier fictif et contrôlé le résultat.</span></label></section>" +
+        '<section class="lesson-panel glass-surface" id="quiz">' +
+        '<div class="panel-head"><h2>4. Vérifier mes acquis</h2><span class="tag">Quiz 1 question</span></div>' +
+        '<p class="quiz-title">' +
+        h(l.q) +
+        '</p><div id="quiz-inner"></div></section>' +
+        '<div class="completion-card glass-surface" id="completion"></div>' +
+        '<div class="lesson-nav">' +
+        (id > 1
+          ? '<a class="button button-outline" href="#module/' + (id - 1) + '">← Module ' + pad(id - 1) + "</a>"
+          : '<a class="button button-outline" href="#programme">← Retour au parcours</a>') +
+        (id < 28
+          ? '<a class="button" href="#module/' + (id + 1) + '">Module ' + pad(id + 1) + " →</a>"
+          : '<a class="button" href="#suivi">Voir mon bilan final →</a>') +
+        "</div></div>";
+
+      const rightAsideHTML =
+        '<aside class="lesson-aside" aria-label="Progression et références du module">' +
+        '<section class="aside-card glass-surface"><h3>Progression du module</h3>' +
+        '<div class="ring-row"><div class="ring-svg-wrap"><svg class="ring-svg" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="26" fill="none" stroke-width="5.5"/><circle class="ring-fg" id="aside-ring-fg" cx="32" cy="32" r="26" fill="none" stroke-width="5.5" stroke-dasharray="163.36" stroke-dashoffset="163.36" stroke-linecap="round"/></svg><span class="ring-label" id="aside-ring-pct">0%</span></div>' +
+        '<div class="ring-meta"><strong id="aside-ring-title">En préparation</strong><span id="aside-ring-sub">0 / 2 étapes validées</span></div></div>' +
+        '<div class="mini-nav" id="mini-nav">' +
+        '<a href="#comprendre" data-scroll="comprendre" class="active"><span><span class="mini-nav-num">1</span>Comprendre</span><span id="chk-read">●</span></a>' +
+        (modImages.length
+          ? '<a href="#illustrations" data-scroll="illustrations"><span><span class="mini-nav-num">2</span>Captures (' +
+            modImages.length +
+            ")</span><span>🖼</span></a>"
+          : "") +
+        '<a href="#pratique" data-scroll="pratique"><span><span class="mini-nav-num">3</span>Atelier pratique</span><span id="chk-prac">○</span></a>' +
+        '<a href="#quiz" data-scroll="quiz"><span><span class="mini-nav-num">4</span>Quiz</span><span id="chk-quiz">○</span></a>' +
+        "</div></section>" +
+        '<section class="aside-card glass-surface"><h3>Sources Google vérifiées</h3>' +
+        sourceHTML +
+        '<a class="source-link" href="#ressources"><span>Référentiel complet (29)</span><span aria-hidden="true">→</span></a></section></aside>';
+
+      main.innerHTML =
+        '<div class="classroom-grid">' + leftRailHTML + centerHTML + rightAsideHTML + "</div>";
+    }
+
+    // Shared Controls: Open Drawer & Toggle Slides / Full reading mode
+    $("#open-lesson-drawer")?.addEventListener("click", () => {
+      const dlg = $("#lesson-drawer-dialog");
+      if (dlg && !dlg.open) dlg.showModal();
+    });
+    $("#toggle-view-mode")?.addEventListener("click", () => {
+      lessonViewMode = lessonViewMode === "slides" ? "full" : "slides";
+      try { localStorage.setItem(VIEW_MODE_KEY, lessonViewMode); } catch (e) { /* ignore */ }
+      lessonPage(id, false);
+      toast(lessonViewMode === "slides" ? "Mode Slides zen activé." : "Mode lecture continue activé.");
+    });
 
     // Render 4-Pillar Prompt Preview
     function refreshPromptBuilder() {
@@ -1713,6 +2061,16 @@
     if (chkPrac) chkPrac.textContent = practiced ? "✓" : "○";
     const chkQuiz = $("#chk-quiz");
     if (chkQuiz) chkQuiz.textContent = passed ? "✓" : "○";
+    const bravoPrac = $("#bravo-prac");
+    if (bravoPrac) {
+      bravoPrac.textContent = (practiced ? "✓ " : "○ ") + "Atelier pratique vérifié";
+      bravoPrac.classList.toggle("ok", practiced);
+    }
+    const bravoQuiz = $("#bravo-quiz");
+    if (bravoQuiz) {
+      bravoQuiz.textContent = (passed ? "✓ " : "○ ") + "Mini-quiz réussi";
+      bravoQuiz.classList.toggle("ok", passed);
+    }
     $("#tab-pratique")?.classList.toggle("done-step", practiced);
     $("#tab-quiz")?.classList.toggle("done-step", passed);
   }
@@ -2079,6 +2437,12 @@
     if (e.target === tipDialog) tipDialog.close();
   });
 
+  const lessonDrawerDialog = $("#lesson-drawer-dialog");
+  $("#lesson-drawer-close")?.addEventListener("click", () => lessonDrawerDialog?.close());
+  lessonDrawerDialog?.addEventListener("click", (e) => {
+    if (e.target === lessonDrawerDialog) lessonDrawerDialog.close();
+  });
+
   // =========================================================================
   // Universal Command Palette (Ctrl+K / Cmd+K — Modules + Captures + Sources)
   // =========================================================================
@@ -2259,6 +2623,15 @@
       else openSearchDialog();
     } else if (e.key === "Escape" && $("#sidebar")?.classList.contains("open")) {
       setSidebarOpen(false);
+    } else if (goToSlideFn && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+      const tag = document.activeElement?.tagName;
+      const anyDialogOpen = Boolean(document.querySelector("dialog[open]"));
+      if (anyDialogOpen || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowRight" && activeSlideIndex < totalSlidesCount - 1) {
+        goToSlideFn(activeSlideIndex + 1);
+      } else if (e.key === "ArrowLeft" && activeSlideIndex > 0) {
+        goToSlideFn(activeSlideIndex - 1);
+      }
     }
   });
 
