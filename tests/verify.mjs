@@ -35,6 +35,9 @@ for (const [name, content] of [
 assert(appJs.includes("https://buy.stripe.com/dRm8wPbwC6oD7RF8GWgbm0F"), "Stripe 2 EUR live link missing");
 assert(appJs.includes("https://buy.stripe.com/3cIbJ18kqeV9dbZbT8gbm0G"), "Stripe 10 EUR live link missing");
 assert(appJs.includes("https://buy.stripe.com/fZufZh44a00fgobbT8gbm0H"), "Stripe Custom EUR live link missing");
+assert(indexHtml.includes('id="tip-dialog"'), "Post-validation tip modal #tip-dialog missing in index.html");
+assert(indexHtml.includes("Soutenir mon travail / Offrir un pourboire"), "Approved legal title missing in #tip-dialog");
+assert(appJs.includes("if (m.id >= 4)") && appJs.includes("openTipDialog(m)"), "M04+ completion trigger missing in app.js");
 assert(mentorApiJs.includes('model: MODEL_ID') && mentorApiJs.includes('"gemini-helium"'), "Gemini Helium model missing");
 assert(mentorApiJs.includes("store: false"), "RGPD KO: store: false retention opt-out missing in api/mentor.js");
 assert(mentorApiJs.includes('metric("mentor.requests"'), "Observability KO: @vercel/functions metric() missing");

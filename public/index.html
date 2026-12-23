@@ -251,6 +251,49 @@
   <p class="visual-credit">Capture officielle Google illustrant le sujet étudié. Son interface peut différer légèrement de votre version 2.41.3.</p>
 </dialog>
 
+<!-- Modale de soutien post-validation (déclenchée uniquement à partir du Module 04, fermable en 1 clic) -->
+<dialog id="tip-dialog" class="tip-dialog" aria-labelledby="tip-dialog-title">
+  <div class="dialog-head">
+    <div>
+      <span class="eyebrow-badge tip-modal-badge" id="tip-dialog-badge">🎉 Module validé !</span>
+      <h2 id="tip-dialog-title">Soutenir mon travail / Offrir un pourboire</h2>
+    </div>
+    <button type="button" id="tip-dialog-close" class="button button-outline small" aria-label="Fermer cette fenêtre">Fermer ✕</button>
+  </div>
+
+  <p class="tip-modal-lead" id="tip-dialog-lead">
+    Bravo pour la validation de ce module ! Antigravity Academy FR est maintenue gratuitement, sans compte et sans publicité. Si ce cours vous aide concrètement, vous pouvez encourager mon travail avec un pourboire libre via Stripe — ou poursuivre directement votre formation.
+  </p>
+
+  <div class="tip-modal-grid">
+    <a class="tip-modal-option" id="modal-tip-2" href="https://buy.stripe.com/dRm8wPbwC6oD7RF8GWgbm0F" target="_blank" rel="noopener noreferrer">
+      <span class="tag">☕ Coup de pouce</span>
+      <strong class="tip-modal-price">2 €</strong>
+      <span class="tip-modal-sub">Offrir un café virtuel</span>
+      <span class="button button-outline small button-block">Offrir 2 € ↗</span>
+    </a>
+
+    <a class="tip-modal-option featured" id="modal-tip-10" href="https://buy.stripe.com/3cIbJ18kqeV9dbZbT8gbm0G" target="_blank" rel="noopener noreferrer">
+      <span class="tag done">★ Populaire</span>
+      <strong class="tip-modal-price">10 €</strong>
+      <span class="tip-modal-sub">Boost hébergement &amp; IA</span>
+      <span class="button button-hero small button-block">Soutenir 10 € ↗</span>
+    </a>
+
+    <a class="tip-modal-option" id="modal-tip-custom" href="https://buy.stripe.com/fZufZh44a00fgobbT8gbm0H" target="_blank" rel="noopener noreferrer">
+      <span class="tag optional">💎 Au choix</span>
+      <strong class="tip-modal-price">Libre</strong>
+      <span class="tip-modal-sub">Montant libre (dès 2 €)</span>
+      <span class="button button-outline small button-block">Choisir sur Stripe ↗</span>
+    </a>
+  </div>
+
+  <div class="tip-modal-footer">
+    <p class="tip-modal-legal">🔒 Paiement chiffré sur <code>buy.stripe.com</code> (CB, Apple Pay, Google Pay) · Contribution 100 % facultative (<code>NOVASKILL TIP</code>), formation indépendante non affiliée à Google.</p>
+    <a href="#programme" id="tip-dialog-continue" class="button button-outline small">Continuer gratuitement →</a>
+  </div>
+</dialog>
+
 <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

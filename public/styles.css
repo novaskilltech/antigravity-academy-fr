@@ -2614,3 +2614,84 @@ dialog::backdrop {
   #shell.is-landing .landing-top-brand { display: none; }
   .tips-container, .saas-final-cta { padding: 24px 18px; }
 }
+
+/* ==========================================================================
+   Post-Validation Tip Modal (#tip-dialog — Triggered on M04..M28 completion)
+   ========================================================================== */
+.tip-dialog {
+  max-width: 660px;
+  border: 1px solid var(--accent-border);
+}
+.tip-modal-badge {
+  background: var(--emerald-soft);
+  border-color: var(--emerald-border);
+  color: var(--emerald);
+  margin-bottom: 7px;
+}
+.tip-modal-lead {
+  font-size: 0.91rem;
+  line-height: 1.58;
+  color: var(--ink-secondary);
+  margin-bottom: 16px;
+}
+.tip-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.tip-modal-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 15px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-lowest);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color .16s, transform .16s, box-shadow .16s;
+}
+.tip-modal-option:hover {
+  border-color: var(--primary-solid);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+.tip-modal-option.featured {
+  border: 2px solid var(--accent);
+  box-shadow: var(--shadow-glow-orange);
+}
+.tip-modal-price {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.tip-modal-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.tip-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.tip-modal-legal {
+  font-size: 0.74rem !important;
+  line-height: 1.42 !important;
+  color: var(--muted) !important;
+  max-width: 390px;
+  margin: 0 !important;
+}
+@media (max-width: 620px) {
+  .tip-modal-grid { grid-template-columns: 1fr; }
+  .tip-modal-footer .button { width: 100%; }
+}

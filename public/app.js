@@ -1677,7 +1677,15 @@
         // Update current status pill in left rail & header without full page jump
         const curRail = $(".rail-mod-link.current .rail-mod-status");
         if (curRail) curRail.textContent = "✓ Validé";
+        const hdrTag = $(".lesson-header-card .lesson-meta .tag:last-child");
+        if (hdrTag) {
+          hdrTag.className = "tag done";
+          hdrTag.textContent = "Validé ✓";
+        }
         toast("Module " + pad(m.id) + " validé ! Bravo pour votre progression.");
+        if (m.id >= 4) {
+          openTipDialog(m);
+        }
       });
     }
 
@@ -2035,6 +2043,40 @@
   $("#visual-close")?.addEventListener("click", () => visualDialog?.close());
   visualDialog?.addEventListener("click", (e) => {
     if (e.target === visualDialog) visualDialog.close();
+  });
+
+  // =========================================================================
+  // Post-Validation Tip Modal (M04..M28 — Closeable anytime in 1 click)
+  // =========================================================================
+  const tipDialog = $("#tip-dialog");
+
+  function openTipDialog(m) {
+    if (!tipDialog || !m || m.id < 4) return;
+    const badge = $("#tip-dialog-badge");
+    if (badge) {
+      badge.textContent =
+        "🎉 Module " + pad(m.id) + " / 28 validé (" + pct(countDone(), 28) + "% complété)";
+    }
+    const cont = $("#tip-dialog-continue");
+    if (cont) {
+      if (m.id < 28) {
+        cont.href = "#module/" + (m.id + 1);
+        cont.textContent = "Continuer gratuitement vers M" + pad(m.id + 1) + " →";
+      } else {
+        cont.href = "#suivi";
+        cont.textContent = "Consulter mon bilan final →";
+      }
+    }
+    if (!tipDialog.open) tipDialog.showModal();
+  }
+
+  $("#tip-dialog-close")?.addEventListener("click", () => tipDialog?.close());
+  $("#tip-dialog-continue")?.addEventListener("click", () => tipDialog?.close());
+  $$(".tip-modal-option", tipDialog || document).forEach((a) =>
+    a.addEventListener("click", () => tipDialog?.close())
+  );
+  tipDialog?.addEventListener("click", (e) => {
+    if (e.target === tipDialog) tipDialog.close();
   });
 
   // =========================================================================
