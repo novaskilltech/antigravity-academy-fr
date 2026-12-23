@@ -19,19 +19,28 @@ assert(!indexHtml.includes("fonts.googleapis.com"), "RGPD KO: Google Fonts CDN f
 assert(!indexHtml.includes("cdn.tailwindcss.com"), "RGPD/Perf KO: Tailwind CDN found in index.html");
 assert(!stylesCss.includes("fonts.googleapis.com"), "RGPD KO: Google Fonts CDN found in styles.css");
 assert(!appJs.includes("chatgpt.com"), "UX KO: Legacy ChatGPT link still present in app.js");
-console.log("[OK] 1. Zero third-party CDN leak & legacy ChatGPT link removed");
+assert(!appJs.includes("speechSynthesis"), "AUDIO RULE KO: Browser speechSynthesis forbidden — must use OpenRouter exclusively");
+const ttsApiJs = fs.readFileSync(path.join(ROOT, "api", "tts.js"), "utf8");
+const voiceAccessJs = fs.readFileSync(path.join(ROOT, "api", "voice-access.js"), "utf8");
+assert(ttsApiJs.includes("https://openrouter.ai/api/v1/chat/completions") && ttsApiJs.includes('"openai/gpt-audio"'), "AUDIO RULE KO: OpenRouter openai/gpt-audio missing in api/tts.js");
+assert(!/pyttsx3|edge-tts|System\.Speech|SAPI/i.test(ttsApiJs + appJs), "AUDIO RULE KO: Forbidden local TTS engine found");
+console.log("[OK] 1. Zero third-party CDN leak, legacy ChatGPT removed & OpenRouter-exclusive audio verified");
 
 // 2. Secret Leak & Serverless Security Guard Check (NOVA-SEC P0)
 for (const [name, content] of [
   ["public/index.html", indexHtml],
   ["public/styles.css", stylesCss],
   ["public/app.js", appJs],
-  ["api/mentor.js", mentorApiJs]
+  ["api/mentor.js", mentorApiJs],
+  ["api/tts.js", ttsApiJs],
+  ["api/voice-access.js", voiceAccessJs]
 ]) {
   assert(!/AQ\.Ab8RN6/i.test(content), `SEC KO: Hardcoded API key found in ${name}`);
+  assert(!/sk-or-v1-/i.test(content), `SEC KO: Hardcoded OpenRouter key found in ${name}`);
   assert(!/AIzaSy[0-9A-Za-z_-]{20,}/.test(content), `SEC KO: Hardcoded Google key found in ${name}`);
   assert(!/(sk|rk)_(live|test)_[A-Za-z0-9]{16,}/.test(content), `SEC KO: Hardcoded Stripe secret key found in ${name}`);
 }
+assert(appJs.includes("https://buy.stripe.com/00w3cvbwC6oDgobbT8gbm0I"), "Stripe 5 EUR live audio link missing");
 assert(appJs.includes("https://buy.stripe.com/dRm8wPbwC6oD7RF8GWgbm0F"), "Stripe 2 EUR live link missing");
 assert(appJs.includes("https://buy.stripe.com/3cIbJ18kqeV9dbZbT8gbm0G"), "Stripe 10 EUR live link missing");
 assert(appJs.includes("https://buy.stripe.com/fZufZh44a00fgobbT8gbm0H"), "Stripe Custom EUR live link missing");
@@ -128,5 +137,15 @@ assert.equal(piiResp.status, 400, "PII email in prompt must be blocked with 400 
 if (prevKey === undefined) delete process.env.GEMINI_API_KEY;
 else process.env.GEMINI_API_KEY = prevKey;
 
-console.log("[OK] 5. JS syntax, 28 modules data model & /api/mentor CSRF + PII guards validated");
+// Test /api/tts strictly returns 401 without valid HMAC-signed paid cookie
+const { POST: ttsPOST } = await import("../api/tts.js");
+const unauthTtsReq = new Request("http://localhost:8413/api/tts", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ text: "Test audio non autorisé" })
+});
+const unauthTtsResp = await ttsPOST(unauthTtsReq);
+assert.equal(unauthTtsResp.status, 401, "POST /api/tts MUST return 401 without paid HMAC cookie");
+
+console.log("[OK] 5. JS syntax, 28 modules data model, /api/mentor guards & /api/tts 401 paywall validated");
 console.log("=== ALL CHECKS PASSED ===");

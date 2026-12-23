@@ -2,6 +2,8 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { GET as mentorGET, POST as mentorPOST } from "../api/mentor.js";
+import { GET as voiceGET, POST as voicePOST } from "../api/voice-access.js";
+import { POST as ttsPOST } from "../api/tts.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const PUB = path.join(ROOT, "public");
@@ -33,7 +35,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const urlObj = new URL(req.url || "/", `http://${req.headers.host || `localhost:${PORT}`}`);
 
-    if (urlObj.pathname === "/api/mentor") {
+    if (urlObj.pathname === "/api/mentor" || urlObj.pathname === "/api/voice-access" || urlObj.pathname === "/api/tts") {
       const headers = new Headers();
       for (const [k, v] of Object.entries(req.headers)) {
         if (Array.isArray(v)) headers.set(k, v.join(", "));
@@ -53,12 +55,27 @@ const server = http.createServer(async (req, res) => {
         body: bodyBuf
       });
 
-      const webResp =
-        req.method === "GET"
-          ? await mentorGET(webReq)
-          : req.method === "POST"
-          ? await mentorPOST(webReq)
-          : new Response(JSON.stringify({ error: "Method Not Allowed" }), { status: 405 });
+      let webResp;
+      if (urlObj.pathname === "/api/mentor") {
+        webResp =
+          req.method === "GET"
+            ? await mentorGET(webReq)
+            : req.method === "POST"
+            ? await mentorPOST(webReq)
+            : new Response(JSON.stringify({ error: "Method Not Allowed" }), { status: 405 });
+      } else if (urlObj.pathname === "/api/voice-access") {
+        webResp =
+          req.method === "GET"
+            ? await voiceGET(webReq)
+            : req.method === "POST"
+            ? await voicePOST(webReq)
+            : new Response(JSON.stringify({ error: "Method Not Allowed" }), { status: 405 });
+      } else {
+        webResp =
+          req.method === "POST"
+            ? await ttsPOST(webReq)
+            : new Response(JSON.stringify({ error: "Method Not Allowed" }), { status: 405 });
+      }
 
       const outHeaders = {};
       webResp.headers.forEach((val, key) => {

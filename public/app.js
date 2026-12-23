@@ -62,8 +62,166 @@
   const STRIPE_TIPS = {
     cafe2: "https://buy.stripe.com/dRm8wPbwC6oD7RF8GWgbm0F",
     boost10: "https://buy.stripe.com/3cIbJ18kqeV9dbZbT8gbm0G",
-    custom: "https://buy.stripe.com/fZufZh44a00fgobbT8gbm0H"
+    custom: "https://buy.stripe.com/fZufZh44a00fgobbT8gbm0H",
+    voice5: "https://buy.stripe.com/00w3cvbwC6oDgobbT8gbm0I"
   };
+
+  // --- Studio Voice Avatar State (OpenRouter exclusive, verified server-side via Stripe) ---
+  let voiceUnlocked = false;
+  let voiceLoading = false;
+  let voicePlaying = false;
+  let currentAudioEl = null;
+  const slideAudioCache = new Map(); // in-memory session cache so replaying a slide costs 0 €
+
+  function stopAvatarAudio() {
+    if (currentAudioEl) {
+      currentAudioEl.pause();
+      currentAudioEl.currentTime = 0;
+      currentAudioEl = null;
+    }
+    voicePlaying = false;
+    updateVoiceBarUI();
+  }
+
+  function updateVoiceBarUI() {
+    const bar = $("#avatar-voice-bar");
+    if (!bar) return;
+    bar.classList.toggle("speaking", voicePlaying);
+    const status = $("#avatar-voice-status");
+    const playBtn = $("#avatar-voice-play");
+    if (voiceUnlocked) {
+      if (status) {
+        status.textContent = voiceLoading
+          ? "Préparation de la voix studio OpenRouter…"
+          : voicePlaying
+          ? "Lecture en cours (voix studio onyx)…"
+          : "Voix studio activée · cliquez pour écouter cette slide";
+      }
+      if (playBtn) {
+        playBtn.disabled = voiceLoading;
+        playBtn.textContent = voiceLoading
+          ? "Chargement…"
+          : voicePlaying
+          ? "⏹ Arrêter"
+          : "▶ Écouter cette slide";
+      }
+    }
+  }
+
+  async function initVoiceAccess() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const sessionId = params.get("voice_session");
+      if (sessionId && /^cs_(live|test)_/.test(sessionId)) {
+        const verifyRes = await fetch("/api/voice-access", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ sessionId })
+        });
+        const verifyJson = await verifyRes.json().catch(() => ({}));
+        if (verifyRes.ok && verifyJson.unlocked) {
+          voiceUnlocked = true;
+          toast("🎧 Pack Avatar Audio NovaSkill activé ! Bonne écoute.");
+        } else {
+          toast(verifyJson.error || "Paiement audio en attente de vérification serveur.");
+        }
+        try {
+          window.history.replaceState({}, "", window.location.pathname + (window.location.hash || "#module/1"));
+        } catch (e) { /* ignore */ }
+      } else {
+        const statusRes = await fetch("/api/voice-access", { headers: { Accept: "application/json" } });
+        if (statusRes.ok) {
+          const info = await statusRes.json();
+          voiceUnlocked = Boolean(info.unlocked);
+        }
+      }
+      const bar = $("#avatar-voice-bar");
+      if (bar) refreshVoiceBarActions();
+    } catch (e) { /* offline fallback: keep locked cleanly */ }
+  }
+
+  function refreshVoiceBarActions() {
+    const actions = $("#avatar-voice-actions");
+    const status = $("#avatar-voice-status");
+    if (!actions) return;
+    if (voiceUnlocked) {
+      if (status) status.textContent = "Voix studio activée · cliquez pour écouter cette slide";
+      actions.innerHTML =
+        '<button type="button" class="button small" id="avatar-voice-play">▶ Écouter cette slide</button>';
+      $("#avatar-voice-play")?.addEventListener("click", handlePlayCurrentSlide);
+    } else {
+      if (status) status.textContent = "Option voix studio IA (OpenRouter) · cours texte 100 % gratuits";
+      actions.innerHTML =
+        '<a class="button button-accent small" href="' +
+        STRIPE_TIPS.voice5 +
+        '" target="_blank" rel="noopener noreferrer">Débloquer la voix avatar · 5 € ↗</a>';
+    }
+    updateVoiceBarUI();
+  }
+
+  function getActiveSlideReadableText() {
+    const pane = $(".slide-pane.active");
+    if (!pane) return "";
+    const clone = pane.cloneNode(true);
+    clone.querySelectorAll("details, .prompt-builder, .exercise-btns, .nova-studio, .visual-zoom, button, svg").forEach((el) => el.remove());
+    return clone.textContent.replace(/\s+/g, " ").trim().slice(0, 880);
+  }
+
+  async function handlePlayCurrentSlide() {
+    if (voicePlaying) {
+      stopAvatarAudio();
+      return;
+    }
+    const text = getActiveSlideReadableText();
+    if (!text || text.length < 4) {
+      toast("Aucun texte à lire sur cette slide.");
+      return;
+    }
+
+    try {
+      let blobUrl = slideAudioCache.get(text);
+      if (!blobUrl) {
+        voiceLoading = true;
+        updateVoiceBarUI();
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || "Lecture vocale indisponible.");
+        }
+        const blob = await res.blob();
+        blobUrl = URL.createObjectURL(blob);
+        slideAudioCache.set(text, blobUrl);
+      }
+      const audio = new Audio(blobUrl);
+      currentAudioEl = audio;
+      voiceLoading = false;
+      voicePlaying = true;
+      audio.addEventListener("ended", () => {
+        voicePlaying = false;
+        currentAudioEl = null;
+        updateVoiceBarUI();
+      });
+      audio.addEventListener("error", () => {
+        voicePlaying = false;
+        currentAudioEl = null;
+        updateVoiceBarUI();
+        toast("Erreur de lecture audio.");
+      });
+      updateVoiceBarUI();
+      await audio.play();
+    } catch (err) {
+      voiceLoading = false;
+      voicePlaying = false;
+      updateVoiceBarUI();
+      toast(err?.message || "Impossible de lancer la lecture studio.");
+    }
+  }
+
+  initVoiceAccess();
 
   // Track accent palette aligned with NovaSkill Tech Campus Design System
   const TRACK_COLORS = ["#10b981", "#3b82f6", "#8b5cf6", "#f97316"];
@@ -1339,6 +1497,11 @@
         '<div class="deck-topbar-right">' +
         '<button type="button" class="button button-outline small" id="toggle-view-mode" title="Afficher toute la leçon sur une seule page">Tout lire</button>' +
         "</div></div>" +
+        '<div class="avatar-voice-bar glass-surface" id="avatar-voice-bar">' +
+        '<div class="avatar-voice-left">' +
+        '<div class="avatar-face" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="3"/><circle cx="12" cy="5" r="2"/><path d="M12 7v3M9 14.5h.01M15 14.5h.01M9.5 17.5h5"/></svg></div>' +
+        '<div class="avatar-info"><strong>Avatar vocal NovaSkill <span class="avatar-waves" aria-hidden="true"><i></i><i></i><i></i><i></i></span></strong><span id="avatar-voice-status">Option voix studio IA (OpenRouter) · cours texte 100 % gratuits</span></div></div>' +
+        '<div class="avatar-voice-actions" id="avatar-voice-actions"></div></div>' +
         '<div class="deck-progress-strip">' +
         '<div class="deck-progress-meta"><span id="deck-slide-label">En bref</span><strong id="deck-slide-count">Slide 1 / ' +
         slides.length +
@@ -1408,6 +1571,7 @@
       });
 
       function goToSlide(idx) {
+        stopAvatarAudio();
         const clamped = Math.max(0, Math.min(totalSlidesCount - 1, idx));
         activeSlideIndex = clamped;
         $$(".slide-pane").forEach((el, i) => el.classList.toggle("active", i === clamped));
@@ -1445,6 +1609,7 @@
       $("#slide-next")?.addEventListener("click", () => goToSlide(activeSlideIndex + 1));
 
       goToSlide(activeSlideIndex);
+      refreshVoiceBarActions();
     } else {
       // =====================================================================
       // FULL CONTINUOUS READING MODE (Opt-in toggle "Tout lire")

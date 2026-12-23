@@ -3015,3 +3015,83 @@ dialog::backdrop {
   .gloss-grid { grid-template-columns: 1fr; }
   .slide-nav-hint { display: none; }
 }
+
+/* ==========================================================================
+   NOVA-256 Studio Voice Avatar Bar (OpenRouter Audio · 5€ Unlock)
+   ========================================================================== */
+.avatar-voice-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: var(--radius-lg);
+  flex-wrap: wrap;
+}
+.avatar-voice-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.avatar-face {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  position: relative;
+}
+.avatar-voice-bar.speaking .avatar-face {
+  background: var(--emerald-soft);
+  border-color: var(--emerald-border);
+  color: var(--emerald);
+}
+.avatar-info strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--ink);
+  line-height: 1.25;
+}
+.avatar-info span {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.avatar-waves {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 16px;
+  margin-left: 4px;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.avatar-voice-bar.speaking .avatar-waves {
+  opacity: 1;
+}
+.avatar-waves i {
+  width: 3px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--emerald);
+  animation: waveBar .9s ease-in-out infinite;
+}
+.avatar-waves i:nth-child(2) { animation-delay: .15s; height: 12px; }
+.avatar-waves i:nth-child(3) { animation-delay: .3s; height: 15px; }
+.avatar-waves i:nth-child(4) { animation-delay: .45s; height: 9px; }
+@keyframes waveBar {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+.avatar-voice-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
