@@ -103,7 +103,7 @@ export async function POST(request) {
       headers: {
         Authorization: `Bearer ${openRouterKey}`,
         "Content-Type": "application/json",
-        "HTTP-Referer": "https://antigravity-academy-fr.vercel.app",
+        "HTTP-Referer": "https://antigravity.novaskill.tech",
         "X-Title": "Antigravity Academy FR"
       },
       body: JSON.stringify({
