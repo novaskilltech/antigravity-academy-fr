@@ -739,6 +739,7 @@
       '">' +
       primaryLabel +
       "</a>" +
+      '<a class="button button-outline button-lg" href="https://antigravity.google/" target="_blank" rel="noopener noreferrer">Télécharger Google Antigravity ↗</a>' +
       '<a class="button button-tip-soft button-lg" href="#tips" id="hero-tip-btn">♥ Soutenir mon travail (dès 2 €)</a>' +
       "</div>" +
       '<div class="saas-trust-pills">' +

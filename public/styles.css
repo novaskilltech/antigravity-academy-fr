@@ -311,6 +311,15 @@ main:focus { outline: none; }
   background: var(--surface-high);
   border: 1px solid var(--line);
   font-size: 0.75rem;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+a.side-target-pill:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
   font-weight: 600;
   color: var(--ink-secondary);
 }
