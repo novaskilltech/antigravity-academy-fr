@@ -30,7 +30,11 @@ for (const [name, content] of [
 ]) {
   assert(!/AQ\.Ab8RN6/i.test(content), `SEC KO: Hardcoded API key found in ${name}`);
   assert(!/AIzaSy[0-9A-Za-z_-]{20,}/.test(content), `SEC KO: Hardcoded Google key found in ${name}`);
+  assert(!/(sk|rk)_(live|test)_[A-Za-z0-9]{16,}/.test(content), `SEC KO: Hardcoded Stripe secret key found in ${name}`);
 }
+assert(appJs.includes("https://buy.stripe.com/dRm8wPbwC6oD7RF8GWgbm0F"), "Stripe 2 EUR live link missing");
+assert(appJs.includes("https://buy.stripe.com/3cIbJ18kqeV9dbZbT8gbm0G"), "Stripe 10 EUR live link missing");
+assert(appJs.includes("https://buy.stripe.com/fZufZh44a00fgobbT8gbm0H"), "Stripe Custom EUR live link missing");
 assert(mentorApiJs.includes('model: MODEL_ID') && mentorApiJs.includes('"gemini-helium"'), "Gemini Helium model missing");
 assert(mentorApiJs.includes("store: false"), "RGPD KO: store: false retention opt-out missing in api/mentor.js");
 assert(mentorApiJs.includes('metric("mentor.requests"'), "Observability KO: @vercel/functions metric() missing");

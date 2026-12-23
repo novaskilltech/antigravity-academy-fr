@@ -2208,3 +2208,409 @@ dialog::backdrop {
   line-height: 1.55;
   white-space: pre-wrap;
 }
+
+/* ==========================================================================
+   SaaS Marketing Landing Page (#landing) & Creator Tip Jar (Stripe Live)
+   ========================================================================== */
+.landing-top-brand,
+.landing-top-links,
+.landing-cta-top {
+  display: none;
+}
+.badge-tip {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+.footer-tip-link {
+  color: var(--accent) !important;
+  font-weight: 700;
+}
+
+/* Full-bleed Marketing Canvas when #shell.is-landing is active */
+#shell.is-landing .sidebar {
+  transform: translateX(-100%);
+  transition: transform .22s ease;
+}
+#shell.is-landing .sidebar.open {
+  transform: translateX(0);
+}
+#shell.is-landing .main-area {
+  margin-left: 0;
+}
+#shell.is-landing .breadcrumb-wrap,
+#shell.is-landing .top-export-btn {
+  display: none;
+}
+#shell.is-landing .landing-top-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+#shell.is-landing .landing-top-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: 18px;
+}
+#shell.is-landing .landing-top-links a {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  text-decoration: none;
+}
+#shell.is-landing .landing-top-links a:hover {
+  color: var(--primary);
+}
+#shell.is-landing .landing-top-links a.tip-nav-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+}
+#shell.is-landing .landing-cta-top {
+  display: inline-flex;
+}
+.brand-fr-pill {
+  font-size: 0.68rem;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  vertical-align: middle;
+}
+
+.saas-wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 54px;
+}
+
+/* Post-Payment Thank You Banner (?tip=merci) */
+.tip-thanks-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+  box-shadow: 0 10px 30px rgba(16, 185, 129, 0.16);
+}
+.tip-thanks-banner strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  color: var(--emerald);
+  margin-bottom: 3px;
+}
+.tip-thanks-banner p {
+  font-size: 0.88rem;
+  color: var(--ink);
+  margin: 0;
+}
+
+/* SaaS Hero Split */
+.saas-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(340px, 0.92fr);
+  gap: 28px;
+  align-items: center;
+  padding-top: 10px;
+}
+.saas-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.saas-display-title {
+  font-size: clamp(2.15rem, 3.8vw, 3.35rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+}
+.text-gradient {
+  background: linear-gradient(95deg, var(--primary) 0%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.saas-hero-sub {
+  font-size: 1.08rem;
+  line-height: 1.66;
+  color: var(--ink-secondary);
+  max-width: 600px;
+}
+.saas-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 4px;
+}
+.button-lg {
+  padding: 14px 22px;
+  font-size: 0.96rem;
+  border-radius: 12px;
+}
+.button-tip-soft {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.button-tip-soft:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+.saas-trust-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.81rem;
+  font-weight: 500;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.saas-trust-pills span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.saas-trust-pills b {
+  color: var(--emerald);
+}
+
+/* Right SaaS Product Mockup Card */
+.saas-showcase {
+  border-radius: var(--radius-xl);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+}
+.saas-score-preview {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-lowest);
+  border: 1px solid var(--emerald-border);
+}
+.saas-score-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.saas-score-top strong {
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+
+/* SaaS Section Titles */
+.saas-sec-head {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 26px;
+}
+.saas-sec-head h2 {
+  font-size: clamp(1.55rem, 2.5vw, 2.15rem);
+  margin-top: 10px;
+}
+.saas-sec-head p {
+  font-size: 0.98rem;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+/* 6-Card SaaS Features Bento Grid */
+.saas-features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.saas-feat-card {
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color .18s, transform .18s;
+}
+.saas-feat-card:hover {
+  border-color: var(--primary-border);
+  transform: translateY(-2px);
+}
+.saas-feat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+}
+.saas-feat-card h3 {
+  font-size: 1.06rem;
+}
+.saas-feat-card p {
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* Creator Tip Jar / Stripe Pricing Section */
+.tips-container {
+  border-radius: 24px;
+  padding: 36px 32px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--accent-border);
+  scroll-margin-top: 90px;
+}
+.tips-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+.tip-card {
+  border-radius: var(--radius-lg);
+  padding: 24px 22px;
+  background: var(--surface-lowest);
+  border: 1px solid var(--line-strong);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  transition: border-color .18s, transform .18s, box-shadow .18s;
+}
+.tip-card:hover {
+  border-color: var(--primary-border);
+  transform: translateY(-3px);
+}
+.tip-card.featured {
+  border: 2px solid var(--accent);
+  box-shadow: var(--shadow-glow-orange);
+  position: relative;
+}
+.tip-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 10px 0 8px;
+}
+.tip-amount {
+  font-family: var(--font-display);
+  font-size: 2.45rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+.tip-period {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.tip-desc {
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+  line-height: 1.52;
+  margin-bottom: 12px;
+}
+.tip-perks {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+.tip-perks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.tip-perks li b {
+  color: var(--emerald);
+}
+.tips-legal-box {
+  margin-top: 22px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--surface-lowest);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 6px;
+  font-size: 0.79rem;
+  color: var(--muted);
+}
+
+/* SaaS FAQ Accordions */
+.faq-list {
+  max-width: 860px;
+  margin: 0 auto;
+  display: grid;
+  gap: 11px;
+}
+.faq-item {
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+}
+.faq-item summary {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.98rem;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: "+";
+  font-size: 1.25rem;
+  color: var(--primary);
+  font-weight: 700;
+}
+.faq-item[open] summary::after { content: "−"; }
+.faq-item p {
+  margin-top: 11px;
+  font-size: 0.89rem;
+  line-height: 1.62;
+  color: var(--ink-secondary);
+}
+
+/* Bottom Final CTA Banner */
+.saas-final-cta {
+  border-radius: 22px;
+  padding: 36px 32px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--primary-border);
+}
+
+@media (max-width: 1040px) {
+  .saas-hero { grid-template-columns: 1fr; }
+  .saas-features-grid, .tips-grid { grid-template-columns: 1fr; }
+  #shell.is-landing .landing-top-links { display: none; }
+}
+@media (max-width: 860px) {
+  #shell.is-landing .landing-top-brand { display: none; }
+  .tips-container, .saas-final-cta { padding: 24px 18px; }
+}

@@ -16,6 +16,13 @@
   const THEME_KEY = "academy-antigravity-fr-theme";
   const VALID_IDS = new Set(modules.map((m) => m.id));
 
+  // Official Live Stripe Payment Links (PCI SAQ-A — 100% Stripe-hosted checkout in EUR)
+  const STRIPE_TIPS = {
+    cafe2: "https://buy.stripe.com/dRm8wPbwC6oD7RF8GWgbm0F",
+    boost10: "https://buy.stripe.com/3cIbJ18kqeV9dbZbT8gbm0G",
+    custom: "https://buy.stripe.com/fZufZh44a00fgobbT8gbm0H"
+  };
+
   // Track accent palette aligned with NovaSkill Tech Campus Design System
   const TRACK_COLORS = ["#10b981", "#3b82f6", "#8b5cf6", "#f97316"];
   const TRACK_SKILLS = [
@@ -221,8 +228,20 @@
     }
 
     const mobileBar = $("#mobile-resume-bar");
+    const shell = $("#shell");
+    if (shell) shell.classList.toggle("is-landing", page === "landing");
+
+    const topLandingCta = $("#landing-cta-top");
+    if (topLandingCta) {
+      topLandingCta.href = done > 0 || countProgress() > 0 ? "#accueil" : "#accueil";
+      topLandingCta.textContent =
+        done > 0 || countProgress() > 0
+          ? "Mon espace (" + percent + "%) →"
+          : "Accéder aux cours →";
+    }
+
     if (mobileBar) {
-      if (page === "module") {
+      if (page === "module" || page === "landing") {
         mobileBar.hidden = true;
       } else {
         mobileBar.hidden = false;
@@ -251,6 +270,7 @@
     });
 
     const titles = {
+      landing: "Plateforme Francophone Google Antigravity 2.41.3",
       accueil: "Tableau de bord",
       programme: "Parcours de formation (28 modules)",
       module: "Atelier & Cours interactif",
@@ -258,9 +278,9 @@
       ressources: "Référentiel documentaire (29 sources)",
       captures: "Galerie des captures officielles"
     };
-    $("#breadcrumb").textContent = titles[page] || titles.accueil;
+    $("#breadcrumb").textContent = titles[page] || titles.landing;
     setSidebarOpen(false);
-    document.title = (titles[page] || titles.accueil) + " · Antigravity Academy FR";
+    document.title = (titles[page] || titles.landing) + " · Antigravity Academy FR";
   }
 
   // --- Shared Export Bilan (.md) ---
@@ -428,6 +448,216 @@
       "</a></div></article>"
     );
   }
+
+  // =========================================================================
+  // VIEW 0: SaaS Marketing Landing Page & Stripe Creator Tip Jar (#landing)
+  // =========================================================================
+  function landingPage(scrollTargetId) {
+    const complete = countDone();
+    const inProg = countProgress();
+    const percent = pct(complete, 28);
+    const next = nextModule();
+    const hasStarted = complete > 0 || inProg > 0 || state.last !== 1;
+    const params = new URLSearchParams(window.location.search);
+    const thanked = params.get("tip") === "merci";
+
+    const primaryHref = hasStarted ? "#module/" + next.id : "#accueil";
+    const primaryLabel = hasStarted
+      ? "Reprendre ma formation (M" + pad(next.id) + " · " + percent + "%) →"
+      : "Démarrer gratuitement les 28 modules →";
+
+    const features = [
+      [
+        "🎯",
+        "Constructeur de consignes à 4 piliers",
+        "Structurez systématiquement Objectif, Périmètre (./atelier-antigravity), Contraintes et Critère de réussite en mode Guidé ou Direct IDE."
+      ],
+      [
+        "🤖",
+        "Studio IA NOVA-256 (Gemini Helium)",
+        "Faites auditer vos propres consignes sur 100 avant exécution : détection des angles morts et réécriture instantanée sans conservation (store: false)."
+      ],
+      [
+        "🖼",
+        "27 Captures officielles haute définition",
+        "Visualisez les vraies surfaces de Google Antigravity 2.41.3 : panneau Overview, diffs Git, artefacts Walkthrough, serveurs MCP et sandbox."
+      ],
+      [
+        "🛡",
+        "Supervision humaine & garde-fous",
+        "Apprenez à contrôler les plans d’implémentation, borner les permissions, configurer Rules, Skills, Hooks et éviter toute fuite de secret."
+      ],
+      [
+        "⚡",
+        "Command Palette Ctrl+K & Dual-Theme",
+        "Naviguez au clavier à travers les 28 cours, 27 captures et 29 sources officielles Google, en thème Midnight sombre ou Clair Campus."
+      ],
+      [
+        "🔒",
+        "100 % Gratuit, Local & Portable (RGPD)",
+        "Aucune inscription requise, aucun cookie publicitaire : votre progression vous appartient et s’exporte en Markdown (.md) ou JSON (.json)."
+      ]
+    ];
+
+    const faqs = [
+      [
+        "L’accès aux 28 modules et au Studio IA NOVA-256 est-il vraiment 100 % gratuit ?",
+        "Oui, intégralement. Aucun module, quiz ou outil n’est verrouillé derrière un abonnement ou un compte obligatoire. La section Pourboires (Tips) permet simplement à celles et ceux qui le souhaitent d’encourager et de financer ce travail indépendant."
+      ],
+      [
+        "Cette formation délivre-t-elle une certification officielle Google ?",
+        "Non. Antigravity Academy FR est une initiative pédagogique francophone indépendante (NovaSkill Tech Campus), non affiliée et non certifiée par Google. Les validations et le bilan exportable constituent un outil structuré d’auto-évaluation pratique."
+      ],
+      [
+        "Comment fonctionne le pourboire via Stripe et quelles données sont traitées ?",
+        "Lorsque vous choisissez un palier (2 €, 10 € ou montant libre), vous êtes redirigé vers une page officielle chiffrée buy.stripe.com (CB, Apple Pay, Google Pay). Aucune coordonnée bancaire ne transite par Antigravity Academy FR."
+      ],
+      [
+        "Puis-je transférer ma progression vers un autre ordinateur sans créer de compte ?",
+        "Oui : rendez-vous dans « Mon bilan & suivi » pour exporter votre fichier de sauvegarde locale (.json) en un clic et le restaurer sur n’importe quel autre navigateur ou appareil."
+      ]
+    ];
+
+    main.innerHTML =
+      '<div class="saas-wrap">' +
+      (thanked
+        ? '<div class="tip-thanks-banner" id="tip-thanks" role="status"><div><strong>🎉 Merci infiniment pour votre pourboire et votre confiance !</strong><p>Votre soutien finance directement l’hébergement, le Studio IA NOVA-256 et les prochaines mises à jour francophones. Excellente formation !</p></div><div class="hero-actions"><a class="button button-accent small" href="' +
+          primaryHref +
+          '">Aller à ma formation →</a><button type="button" class="button button-outline small" id="dismiss-thanks">Fermer</button></div></div>'
+        : "") +
+      '<section class="saas-hero">' +
+      '<div class="saas-hero-copy">' +
+      '<div class="hero-lockup-row"><span class="eyebrow-badge">Plateforme SaaS ouverte · Référentiel v2.41.3</span><span class="official-lockup-chip"><img class="official-lockup" src="media/official-lockup.png" alt="Google Antigravity" fetchpriority="high"></span></div>' +
+      '<h1 class="saas-display-title">Passez du simple prompt à l’orchestration <span class="text-gradient">d’agents autonomes.</span></h1>' +
+      '<p class="saas-hero-sub">La plateforme francophone indépendante pour apprendre <strong>Google Antigravity 2.41.3</strong> par la pratique : 28 modules progressifs (30 h), captures officielles commentées, constructeur de consignes vérifiables et auditeur IA temps réel.</p>' +
+      '<div class="saas-cta-row">' +
+      '<a class="button button-hero button-lg" href="' +
+      primaryHref +
+      '">' +
+      primaryLabel +
+      "</a>" +
+      '<a class="button button-tip-soft button-lg" href="#tips" id="hero-tip-btn">♥ Soutenir mon travail (dès 2 €)</a>' +
+      "</div>" +
+      '<div class="saas-trust-pills">' +
+      "<span><b>✓</b> 100 % Gratuit &amp; sans compte</span>" +
+      "<span><b>✓</b> Auditeur IA Gemini intégré</span>" +
+      "<span><b>✓</b> Progression 100 % locale (RGPD)</span>" +
+      "</div></div>" +
+      '<div class="saas-showcase glass-surface">' +
+      '<div class="ide-card-head"><div class="ide-card-title"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>Classroom &amp; Studio NOVA-256</span></div><span class="tag done">● Gemini Helium actif</span></div>' +
+      '<div class="ide-window"><div class="ide-window-bar"><span class="traffic-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>atelier-antigravity · Overview v2.41.3</span><span style="color:var(--primary)">28 Modules</span></div>' +
+      imageButton(visual("overview"), "hero-screenshot", false) +
+      "</div>" +
+      '<div class="saas-score-preview"><div class="saas-score-top"><strong>Audit NOVA-256 · Consigne M06</strong><span class="tag done">Score : 96 / 100</span></div>' +
+      '<div class="nova-pillars-row" style="margin-bottom:6px"><span class="tag done">✓ Objectif</span><span class="tag done">✓ Périmètre</span><span class="tag done">✓ Contraintes</span><span class="tag done">✓ Vérification</span></div>' +
+      '<p style="font-size:0.8rem;margin:0;color:var(--muted)">Testez vos consignes en direct dans chaque atelier pratique avant de les exécuter dans Antigravity.</p></div></div></section>' +
+      '<div class="stats-row" style="margin-bottom:0">' +
+      '<div class="stat stat-blue glass-surface"><div><strong>28 Modules</strong><span>30 h de cursus structuré</span></div><span class="stat-symbol" aria-hidden="true">📚</span></div>' +
+      '<div class="stat stat-orange glass-surface"><div><strong>4 Parcours</strong><span>Initiation → Perfectionnement</span></div><span class="stat-symbol" aria-hidden="true">🧭</span></div>' +
+      '<div class="stat stat-emerald glass-surface"><div><strong>NOVA-256 IA</strong><span>Auditeur de prompts en direct</span></div><span class="stat-symbol" aria-hidden="true">✨</span></div>' +
+      '<div class="stat stat-violet glass-surface"><div><strong>0 € · Accès libre</strong><span>Financé par vos pourboires</span></div><span class="stat-symbol" aria-hidden="true">♥</span></div>' +
+      "</div>" +
+      '<section id="landing-features">' +
+      '<div class="saas-sec-head"><span class="eyebrow-badge">Expérience d’apprentissage nouvelle génération</span><h2>Conçue comme un véritable SaaS pour apprendre vite, sans casser.</h2><p>Chaque module associe explication claire, captures officielles de Google Antigravity, exercice guidé dans un dossier isolé et quiz de validation.</p></div>' +
+      '<div class="saas-features-grid">' +
+      features
+        .map(
+          ([ic, title, desc]) =>
+            '<article class="saas-feat-card glass-surface"><span class="saas-feat-icon" aria-hidden="true">' +
+            ic +
+            "</span><h3>" +
+            h(title) +
+            "</h3><p>" +
+            h(desc) +
+            "</p></article>"
+        )
+        .join("") +
+      "</div></section>" +
+      '<section id="landing-parcours">' +
+      '<div class="saas-sec-head"><span class="eyebrow-badge">Programme complet · 30 heures</span><h2>4 niveaux progressifs pour passer de débutant à autonome</h2><p>Commencez par les 12 heures du tronc commun, puis piochez à la carte dans la personnalisation avancée (Rules, Skills, MCP, Hooks, CLI &amp; SDK).</p></div>' +
+      '<div class="track-grid">' +
+      tracks.map(trackCard).join("") +
+      "</div></section>" +
+      '<section class="tips-container glass-surface" id="tips-section" aria-labelledby="tips-heading">' +
+      '<div class="saas-sec-head" style="margin-bottom:28px"><span class="eyebrow-badge" style="background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent)">♥ Soutenir le créateur · Financement participatif</span><h2 id="tips-heading">Encourager mon travail avec un pourboire (Tips)</h2><p>Antigravity Academy FR est développée et maintenue en toute indépendance, gratuitement et sans publicité. Si cette plateforme vous aide au quotidien, vous pouvez soutenir son évolution et ses frais d’infrastructure IA via Stripe.</p></div>' +
+      '<div class="tips-grid">' +
+      '<article class="tip-card">' +
+      '<div><span class="tag">☕ Coup de pouce</span><div class="tip-price-row"><span class="tip-amount">2 €</span><span class="tip-period">pourboire unique</span></div><p class="tip-desc">Un café virtuel pour dire merci et encourager la veille continue sur Google Antigravity.</p>' +
+      '<ul class="tip-perks"><li><b>✓</b><span>Soutien direct au créateur</span></li><li><b>✓</b><span>CB, Apple Pay &amp; Google Pay</span></li><li><b>✓</b><span>Aucun compte ni abonnement</span></li></ul></div>' +
+      '<a class="button button-outline button-block" href="' +
+      STRIPE_TIPS.cafe2 +
+      '" target="_blank" rel="noopener noreferrer">Offrir un café (2 €) ↗</a></article>' +
+      '<article class="tip-card featured">' +
+      '<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="tag in-progress">🚀 Boost Créateur</span><span class="tag done">★ Populaire</span></div><div class="tip-price-row"><span class="tip-amount">10 €</span><span class="tip-period">pourboire unique</span></div><p class="tip-desc">Contribue directement à l’hébergement cloud, aux appels Gemini de NOVA-256 et aux nouveaux ateliers.</p>' +
+      '<ul class="tip-perks"><li><b>✓</b><span>Finance le quota IA NOVA-256</span></li><li><b>✓</b><span>Accélère les prochains modules</span></li><li><b>✓</b><span>Garde l’académie 100 % gratuite</span></li></ul></div>' +
+      '<a class="button button-hero button-block" href="' +
+      STRIPE_TIPS.boost10 +
+      '" target="_blank" rel="noopener noreferrer">Soutenir mon travail (10 €) ↗</a></article>' +
+      '<article class="tip-card">' +
+      '<div><span class="tag optional">💎 Contribution libre</span><div class="tip-price-row"><span class="tip-amount">Libre</span><span class="tip-period">au choix (dès 2 €)</span></div><p class="tip-desc">Choisissez librement le montant de votre soutien sur Stripe (particuliers, équipes ou formateurs).</p>' +
+      '<ul class="tip-perks"><li><b>✓</b><span>Montant libre saisi sur Stripe</span></li><li><b>✓</b><span>Paiement unique sans engagement</span></li><li><b>✓</b><span>Retour automatique vers vos cours</span></li></ul></div>' +
+      '<a class="button button-outline button-block" href="' +
+      STRIPE_TIPS.custom +
+      '" target="_blank" rel="noopener noreferrer">Choisir mon montant ↗</a></article>' +
+      "</div>" +
+      '<div class="tips-legal-box">' +
+      "<div><strong>🔒 Paiement 100 % sécurisé par Stripe (PCI-DSS) :</strong> la transaction est intégralement traitée sur <code>buy.stripe.com</code>. Antigravity Academy FR ne collecte ni ne stocke aucune coordonnée bancaire.</div>" +
+      "<div><strong>⚖️ Mentions &amp; transparence :</strong> pourboire commercial volontaire sans contrepartie verrouillée au profit de l’éditeur indépendant NovaSkill (libellé bancaire : <code>NOVASKILL TIP</code> — n’ouvre pas droit à réduction fiscale). L’ensemble des 28 modules demeure libre et gratuit ; projet indépendant non affilié à Google.</div>" +
+      "</div></section>" +
+      '<section id="landing-faq">' +
+      '<div class="saas-sec-head"><span class="eyebrow-badge">Questions fréquentes</span><h2>Tout savoir avant de démarrer</h2></div>' +
+      '<div class="faq-list">' +
+      faqs
+        .map(
+          ([q, a], idx) =>
+            '<details class="faq-item glass-surface" ' +
+            (idx === 0 ? "open" : "") +
+            "><summary>" +
+            h(q) +
+            "</summary><p>" +
+            h(a) +
+            "</p></details>"
+        )
+        .join("") +
+      "</div></section>" +
+      '<section class="saas-final-cta glass-surface">' +
+      '<span class="eyebrow-badge">Prêt à pratiquer en sécurité ?</span>' +
+      "<h2>Lancez votre premier atelier Google Antigravity dès maintenant</h2>" +
+      '<p style="max-width:580px;color:var(--muted)">Accédez immédiatement au tableau de bord, suivez votre progression en local et testez vos consignes avec NOVA-256.</p>' +
+      '<div class="saas-cta-row"><a class="button button-hero button-lg" href="#accueil">Ouvrir le Tableau de bord →</a><a class="button button-outline button-lg" href="#module/1">Commencer par le Module 01</a></div>' +
+      "</section></div>";
+
+    $("#dismiss-thanks")?.addEventListener("click", () => {
+      $("#tip-thanks")?.remove();
+      try {
+        const cleanUrl = window.location.pathname + (window.location.hash || "#landing");
+        window.history.replaceState({}, "", cleanUrl);
+      } catch (e) { /* ignore */ }
+    });
+
+    $("#hero-tip-btn")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      document.getElementById("tips-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    if (scrollTargetId) {
+      requestAnimationFrame(() => {
+        document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }
+
+  // Smooth anchor scrolling for topbar SaaS links when already on #landing
+  $$("[data-lscroll]").forEach((link) =>
+    link.addEventListener("click", (e) => {
+      const targetId = link.dataset.lscroll;
+      const curHash = location.hash.slice(1) || "landing";
+      if (curHash === "landing" || curHash === "tips") {
+        e.preventDefault();
+        document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    })
+  );
 
   // =========================================================================
   // VIEW 1: Accueil (Bento Dashboard — Stitch Screen 1)
@@ -1994,24 +2224,28 @@
   // Router
   // =========================================================================
   function route() {
-    const hash = location.hash.slice(1) || "accueil";
-    const parts = hash.split("/");
-    const page = parts[0];
+    const rawHash = location.hash.slice(1) || "landing";
+    const parts = rawHash.split("/");
+    const page = parts[0] === "tips" ? "landing" : parts[0];
+    const scrollToTips = parts[0] === "tips";
 
-    if (!["accueil", "programme", "module", "suivi", "ressources", "captures"].includes(page)) {
-      location.hash = "#accueil";
+    if (!["landing", "accueil", "programme", "module", "suivi", "ressources", "captures"].includes(page)) {
+      location.hash = "#landing";
       return;
     }
 
     updateShell(page);
-    if (page === "accueil") home();
+    if (page === "landing") landingPage(scrollToTips ? "tips-section" : null);
+    else if (page === "accueil") home();
     else if (page === "programme") program(parts[1]);
     else if (page === "module") lessonPage(Number(parts[1]));
     else if (page === "suivi") follow();
     else if (page === "captures") gallery();
     else resources();
 
-    window.scrollTo(0, 0);
+    if (!scrollToTips) {
+      window.scrollTo(0, 0);
+    }
     main.focus({ preventScroll: true });
   }
 

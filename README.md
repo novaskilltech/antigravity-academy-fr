@@ -5,6 +5,7 @@ Projet pédagogique indépendant, non affilié et non certifié par Google. Les 
 
 ## Nouveautés UI/UX (NovaSkill Tech Campus Edition)
 
+- **Landing Page SaaS & Module de Soutien / Tips Stripe Live (`#landing`)** : vitrine produit SaaS par défaut (Hero, démo Studio IA NOVA-256, Bento 6 fonctionnalités, feuille de route des 4 parcours, FAQ accordéon) intégrant 3 paliers de pourboires sécurisés sur `buy.stripe.com` (`2 €`, `10 €`, `Montant libre`) avec retour automatique `?tip=merci#landing` — l'accès aux 28 modules demeure 100 % libre et gratuit.
 - **Design System Dual-Theme (`Midnight #0a0f1a` / `Clair #f1f5f9`)** : surfaces glassmorphiques, typographies locales auto-hébergées (`Space Grotesk` + `Inter` en `.woff2`, zéro appel CDN externe) et icônes SVG vectorielles.
 - **Tableau de bord Bento orienté action** : reprise directe en 1 clic, aperçu IDE interactif, compagnon pédagogique statique `NOVA-256` et progression par niveau.
 - **Classroom 3 colonnes (`#module/1..28`)** : rail latéral de navigation inter-modules, barre d'étapes avec ScrollSpy actif, schéma visuel du cycle agentique en 5 étapes, anneau SVG de complétion et miniatures de captures contextuelles.
